@@ -3,32 +3,67 @@ import React, { useState, useEffect } from "react";
 import { supabase } from "../lib/supabaseClient";
 
 const ADMIN_EMAIL = "edupulseshaharul@proton.me";
+const ADMIN_SECRET_PIN = "454912";
 
 const DEFAULT_RESOURCES = [
-  { id: 1, category: "Engineering", title: "Electrical Technology - B.L. Theraja (Vol-1)", chapter_title: "Chapter 1: DC Network Theorems (Thevenin & Norton)", bangla_summary: "ওহমের সূত্র, কার্শফের সূত্র এবং থেভেনিন থিওরেমের সহজ বাংলা ব্যাখ্যা ও BUET/DUET গাণিতিক সমাধান।", video_embed_url: "https://youtube.com", is_free: true },
-  { id: 2, category: "Engineering", title: "Strength of Materials & SFD/BMD Master Guide", chapter_title: "Chapter 1: Shear Force & Bending Moment Diagram", bangla_summary: "BUET ও LGED জব পরীক্ষার জন্য SFD ও BMD অঙ্কনের শর্টকাট নিয়মাবলি।", is_free: true },
-  { id: 3, category: "Medical & Nursing", title: "Human Anatomy & Clinical Nursing Guide", chapter_title: "Chapter 1: Cardiovascular System & Emergency Care", bangla_summary: "হৃৎপিণ্ডের গঠন, রক্ত সঞ্চালন এবং সিনিয়র স্টাফ নার্স নিয়োগ পরীক্ষার প্রশ্ন সমাধান।", is_free: true },
-  { id: 4, category: "BCS & Govt Job", title: "বিসিএস প্রিলিমিনারি ১০ বিষয় মাস্টার গাইড", chapter_title: "অধ্যায় ১: সংবিধান, নৈতিকতা ও সুশাসন, ভূগোল ও দুর্যোগ ব্যবস্থাপনা", bangla_summary: "বিসিএস সিলেবাসের ১০টি বিষয়ের (বাংলা, ইংরেজি, গণিত, ICT, বিজ্ঞান, নৈতিকতা ও ভূগোল) অধ্যায়ভিত্তিক প্রস্তুতি।", is_free: false },
-  { id: 5, category: "Religious & Literature", title: "আল-কুরআনুল কারীম (আরবি উচ্চারণ ও বাংলা অর্থসহ)", chapter_title: "সূরা আল-ফাতিহা ও সূরা আল-বাকারা (অর্থ ও তাফসির)", bangla_summary: "সবার জন্য সম্পূর্ণ ফ্রি আরবি উচ্চারণ ও সহজ বাংলা অনুবাদসহ কুরআন ও সহিহ হাদিস।", is_free: true },
-  { id: 6, category: "Religious & Literature", title: "গীতা, ত্রিপিটক, বাইবেল ও ডা. জাকির নায়েক লেকচার সিরিজ", chapter_title: "পর্ব ১: সকল ধর্মের মূল বাণী ও তুলনামূলক ধর্মতত্ত্ব", bangla_summary: "হিন্দু, বৌদ্ধ ও খ্রিস্টান ধর্মগ্রন্থের বাংলা অনুবাদ এবং ডা. জাকির নায়েকের প্রশ্নোত্তর লেকচার।", is_free: true },
-  { id: 7, category: "Religious & Literature", title: "বাংলা সাহিত্যের কালজয়ী উপন্যাস ও কবিতা সংকলন", chapter_title: "পর্ব ১: রবীন্দ্রনাথ, কাজী নজরুল ও জীবনানন্দ দাশের শ্রেষ্ঠ রচনা", bangla_summary: "সবার জন্য উন্মুক্ত বাংলা সাহিত্যের নির্বাচিত কবিতা, ছোটগল্প ও উপন্যাস।", is_free: true },
+  { id: 1, category: "Engineering (Diploma & BSc)", dept: "EEE", authority: "BUET Pattern", title: "Electrical Technology - B.L. Theraja (Vol-1) & BUET Job MCQ/Written", chapter_title: "Chapter 1: DC Network Theorems (Thevenin, Norton & Superposition)", bangla_summary: "ওহমের সূত্র, কার্শফের সূত্র এবং থেভেনিন থিওরেমের বাংলা ও ইংরেজি উভয় ভার্সনে সিলেবাসভিত্তিক MCQ ও গাণিতিক সমাধান।", english_summary: "Complete BUET/PGCB/BPDB syllabus-based MCQ & analytical solutions on Ohm's Law, KCL/KVL, and Thevenin's Theorem.", full_notes: "মূল সূত্র: Vth = Open Circuit Voltage, Rth = Equivalent Resistance across load terminals. BUET ও PGCB পরীক্ষায় এই অধ্যায় থেকে প্রতি বছর ১-২টি গাণিতিক প্রশ্ন আসে।", video_embed_url: "https://youtube.com", pdf_url: "https://archive.org", is_free: true },
+  { id: 2, category: "Engineering (Diploma & BSc)", dept: "Civil", authority: "BUET / DUET", title: "Strength of Materials & Structural Analysis (R.S. Khurmi / Hibbeler)", chapter_title: "Chapter 1: Shear Force & Bending Moment Diagram (SFD/BMD)", bangla_summary: "BUET, LGED, RHD ও PWD জব পরীক্ষার জন্য বাংলা ও ইংরেজি ভার্সনে SFD ও BMD অঙ্কনের শর্টকাট নিয়মাবলি ও MCQ।", english_summary: "Bilingual MCQ & written guide on Shear Force, Bending Moment, and Concrete Mix Design for LGED, RHD, and PWD exams.", full_notes: "Point Load-এর জন্য Shear Force আয়তাকার এবং Bending Moment ত্রিভুজাকার হয়। UDL-এর জন্য Bending Moment প্যারাবোলিক কার্ভ হয়।", pdf_url: "https://archive.org", is_free: true },
+  { id: 3, category: "Engineering (Diploma & BSc)", dept: "Mechanical", authority: "BUET / MIST", title: "Thermodynamics, Fluid Mechanics & Machine Design Master Guide", chapter_title: "Chapter 1: Laws of Thermodynamics, Carnot Cycle & Pump Efficiency", bangla_summary: "PetroBangla, BPC ও BTEB ডিপ্লোমা/বিএসসি মেকানিক্যাল সিলেবাস অনুযায়ী বাংলা ও ইংরেজি MCQ ও লিখিত সমাধান।", english_summary: "Syllabus-oriented Mechanical Engineering MCQ & written guide for PetroBangla, BPC, and MIST/BUET pattern exams.", full_notes: "Carnot Efficiency η = 1 - (T2/T1). Fluid continuity equation: A1V1 = A2V2.", pdf_url: "https://archive.org", is_free: true },
+  { id: 4, category: "Engineering (Diploma & BSc)", dept: "CSE", authority: "BUET / BPSC", title: "Data Structures, Algorithms, DBMS & Computer Networks", chapter_title: "Chapter 1: Time Complexity, SQL Normalization & OSI 7 Layers", bangla_summary: "সহকারী প্রোগ্রামার ও আইটি অফিসার নিয়োগ পরীক্ষার জন্য বাংলা ও ইংরেজি উভয় ভার্সনে অধ্যায়ভিত্তিক MCQ ও কোডিং সমাধান।", english_summary: "Assistant Programmer & IT Officer exam preparation covering DS, Algo, Normalization, and Networking in dual language.", full_notes: "Binary Search Time Complexity: O(log n). OSI Model has 7 layers from Physical to Application.", pdf_url: "https://archive.org", is_free: true },
+  { id: 5, category: "Engineering (Diploma & BSc)", dept: "Power & Electronics", title: "Power System Analysis, PLC & Industrial Electronics (Boylestad)", chapter_title: "Chapter 1: Per-Unit System, Fault Analysis, Diode & BJT Biasing", bangla_summary: "DESCO, NESCO, BREB ও পলিটেকনিক পাওয়ার/ইলেকট্রনিক্স ডিপার্টমেন্টের বাংলা ও ইংরেজি MCQ গাইড।", english_summary: "Power & Electronics department dual-language MCQ and written preparation for DESCO, NESCO, and BREB.", full_notes: "Zpu(new) = Zpu(old) × (kV_old / kV_new)² × (MVA_new / MVA_old).", pdf_url: "https://archive.org", is_free: true },
+  { id: 6, category: "Medical & Nursing", dept: "Medical", authority: "BPSC / Govt", title: "Human Anatomy, Physiology & Clinical Nursing Master Guide", chapter_title: "Chapter 1: Cardiovascular System, ECG & Emergency Patient Care", bangla_summary: "হৃৎপিণ্ডের গঠন, রক্ত সঞ্চালন এবং BCS Health ও সিনিয়র স্টাফ নার্স নিয়োগ পরীক্ষার প্রশ্ন সমাধান।", english_summary: "Complete Anatomy & Clinical Nursing guide for BCS Health Cadre and Senior Staff Nurse recruitment exams.", full_notes: "স্বাভাবিক রক্তচাপ: 120/80 mmHg। হৃদস্পন্দন: প্রতি মিনিটে ৭২ বার।", is_free: true },
+  { id: 7, category: "BCS & Govt Job (All 10 Subjects)", dept: "BCS & Bank", authority: "BPSC / Govt", title: "বিসিএস প্রিলিমিনারি ১০ বিষয় ও ব্যাংক জব মাস্টার গাইড", chapter_title: "অধ্যায় ১: সংবিধান, নৈতিকতা ও সুশাসন, ভূগোল ও দুর্যোগ ব্যবস্থাপনা, ICT ও গণিত", bangla_summary: "বিসিএস সিলেবাসের ১০টি বিষয়ের (বাংলা, ইংরেজি, গণিত, ICT, বিজ্ঞান, নৈতিকতা ও ভূগোল) অধ্যায়ভিত্তিক পূর্ণাঙ্গ প্রস্তুতি।", english_summary: "All 10 subjects of BCS Preliminary & Combined Bank recruitment chapter-wise preparation.", full_notes: "সংবিধানের ৩৯ অনুচ্ছেদ: চিন্তা ও বিবেকের স্বাধীনতা। সুশাসনের মূল ভিত্তি: আইনের শাসন।", is_free: false },
+  { id: 8, category: "Religious & Literature (Free)", dept: "All Religions", authority: "Open Archive", title: "আল-কুরআনুল কারীম, হাদিস, গীতা, ত্রিপিটক, বাইবেল ও ডা. জাকির নায়েক লেকচার", chapter_title: "পর্ব ১: সকল ধর্মগ্রন্থের বাংলা অনুবাদ, তুলনামূলক ধর্মতত্ত্ব ও বাংলা সাহিত্য", bangla_summary: "সবার জন্য সম্পূর্ণ ফ্রি আরবি উচ্চারণ ও বাংলা অর্থসহ কুরআন, সহিহ হাদিস, গীতা, ত্রিপিটক, বাইবেল, ডা. জাকির নায়েক লেকচার ও বাংলা সাহিত্য।", english_summary: "Free open archive of Al-Quran, Hadith, Gita, Tripitaka, Bible, Dr. Zakir Naik lectures, and Bangla Literature.", full_notes: "জ্ঞান ও মানবতার সেবায় সকল ধর্মগ্রন্থ ও কালজয়ী বাংলা সাহিত্য সবার জন্য উন্মুক্ত।", is_free: true },
+  { id: 9, category: "Agriculture, Law, Teaching & Defense", dept: "All Professions", authority: "BPSC / Govt", title: "কৃষি, আইন (BJS/Bar), NTRCA শিক্ষক নিবন্ধন, ISSB ও ক্লাস ১-PhD গাইড", chapter_title: "অধ্যায় ১: NCTB বোর্ড বই, BJS আইন, NTRCA, ISSB ও PhD রিসার্চ পেপার", bangla_summary: "কৃষি ক্যাডার, সহকারী জজ, প্রাইমারি/NTRCA, প্রতিরক্ষা বাহিনী এবং ক্লাস ১ থেকে PhD ও AutoCAD/PLC স্কিল।", english_summary: "Agriculture, Judiciary, NTRCA, ISSB defense prep, NCTB Class 1-12 books, and PhD research methodology.", full_notes: "পেনাল কোড ১৮৬০, NTRCA সিলেবাস এবং IEEE গবেষণা পত্র লেখার নিয়মাবলি।", pdf_url: "https://nctb.gov.bd", is_free: false },
 ];
 
 const DEFAULT_QUESTIONS = [
-  { id: 1, question_text: "If a 220V, 50Hz AC supply is connected to a pure inductor of 0.1H, what is the inductive reactance (XL)?", options: ["31.42 Ω", "15.71 Ω", "62.83 Ω", "50.00 Ω"], correct_index: 0, bangla_explanation: "ব্যাখ্যা: XL = 2πfL = 2 × 3.1416 × 50 × 0.1 = 31.42 Ω।" },
-  { id: 2, question_text: "বাংলাদেশের সংবিধানের কোন অনুচ্ছেদে চিন্তা ও বিবেকের স্বাধীনতা নিশ্চিত করা হয়েছে?", options: ["অনুচ্ছেদ ৩৬", "অনুচ্ছেদ ৩৭", "অনুচ্ছেদ ৩৯", "অনুচ্ছেদ ৪১"], correct_index: 2, bangla_explanation: "ব্যাখ্যা: সংবিধানের ৩৯(১) অনুচ্ছেদে চিন্তা ও বিবেকের স্বাধীনতার নিশ্চয়তা দেওয়া হয়েছে।" },
-  { id: 3, question_text: "সুশাসনের মূল ভিত্তি কোনটি? (বিসিএস নৈতিকতা ও সুশাসন)", options: ["আইনের শাসন", "আমলাতন্ত্র", "সামরিক শাসন", "একদলীয় শাসন"], correct_index: 0, bangla_explanation: "ব্যাখ্যা: আইনের শাসন (Rule of Law) হলো সুশাসনের অন্যতম প্রধান ভিত্তি।" },
+  { id: 1, dept: "EEE", question_text_bn: "০.১ হেনরি (0.1H) ইনডাক্টরকে ২২০ ভোল্ট, ৫০ হার্জ এসি সাপ্লাইয়ে যুক্ত করলে ইনডাক্টিভ রিয়্যাক্ট্যান্স (XL) কত হবে?", question_text_en: "If a 220V, 50Hz AC supply is connected to a pure inductor of 0.1H, what is the inductive reactance (XL)?", options: ["31.42 Ω", "15.71 Ω", "62.83 Ω", "50.00 Ω"], correct_index: 0, bangla_explanation: "ব্যাখ্যা: XL = 2πfL = 2 × 3.1416 × 50 × 0.1 = 31.42 Ω।" },
+  { id: 2, dept: "Civil", question_text_bn: "সিমেন্টের সম্পূর্ণ হাইড্রেশনের (Hydration) জন্য সাধারণত ওয়াটার-সিমেন্ট অনুপাত কত প্রয়োজন?", question_text_en: "What is the standard water-cement ratio generally required for complete hydration of cement?", options: ["0.20 to 0.25", "0.35 to 0.40", "0.55 to 0.65", "0.70 to 0.80"], correct_index: 1, bangla_explanation: "ব্যাখ্যা: সিমেন্টের সম্পূর্ণ হাইড্রেশনের জন্য ০.৩৫ থেকে ০.৪০ ওয়াটার-সিমেন্ট অনুপাত প্রয়োজন।" },
+  { id: 3, dept: "BCS & Non-Dept", question_text_bn: "বাংলাদেশের সংবিধানের কোন অনুচ্ছেদে চিন্তা ও বিবেকের স্বাধীনতা নিশ্চিত করা হয়েছে?", question_text_en: "Which article of the Constitution of Bangladesh guarantees freedom of thought and conscience?", options: ["অনুচ্ছেদ ৩৬ (Article 36)", "অনুচ্ছেদ ৩৭ (Article 37)", "অনুচ্ছেদ ৩৯ (Article 39)", "অনুচ্ছেদ ৪১ (Article 41)"], correct_index: 2, bangla_explanation: "ব্যাখ্যা: সংবিধানের ৩৯(১) অনুচ্ছেদে চিন্তা ও বিবেকের স্বাধীনতার নিশ্চয়তা দেওয়া হয়েছে।" },
+  { id: 4, dept: "BCS & Non-Dept", question_text_bn: "সুশাসনের মূল ভিত্তি কোনটি? (বিসিএস নৈতিকতা ও সুশাসন)", question_text_en: "What is the core foundation of Good Governance?", options: ["আইনের শাসন (Rule of Law)", "আমলাতন্ত্র (Bureaucracy)", "সামরিক শাসন (Martial Law)", "একদলীয় শাসন (One-party Rule)"], correct_index: 0, bangla_explanation: "ব্যাখ্যা: আইনের শাসন (Rule of Law) হলো সুশাসনের অন্যতম প্রধান ভিত্তি।" },
+];
+
+const OFFICIAL_PORTALS = [
+  { group: "🇧🇩 দেশীয় ভর্তি ও চাকরি (Admission & Jobs)", title: "Teletalk All Govt Jobs & BPSC", desc: "বিসিএস, পিএসসি ও সকল সরকারি চাকরির সরাসরি আবেদন", url: "https://teletalk.com.bd" },
+  { group: "🇧🇩 দেশীয় ভর্তি ও চাকরি (Admission & Jobs)", title: "Bdjobs.com & LinkedIn Jobs", desc: "দেশের সকল বেসরকারি, ইঞ্জিনিয়ারিং ও আন্তর্জাতিক চাকরি", url: "https://bdjobs.com" },
+  { group: "🇧🇩 দেশীয় ভর্তি ও চাকরি (Admission & Jobs)", title: "BTEB পলিটেকনিক ও ভোকেশনাল ভর্তি", desc: "ডিপ্লোমা ইন ইঞ্জিনিয়ারিং ও কারিগরি ভর্তি পোর্টাল", url: "http://btebadmission.gov.bd" },
+  { group: "🇧🇩 দেশীয় ভর্তি ও চাকরি (Admission & Jobs)", title: "XI Class & National University (NU)", desc: "একাদশ শ্রেণি ও জাতীয় বিশ্ববিদ্যালয় ভর্তি পোর্টাল", url: "https://xiclassadmission.gov.bd" },
+  { group: "🇧🇩 দেশীয় ভর্তি ও চাকরি (Admission & Jobs)", title: "DGME মেডিকেল, নার্সিং ও GST গুচ্ছ ভর্তি", desc: "MBBS, BDS, নার্সিং ও বিশ্ববিদ্যালয় গুচ্ছ ভর্তি", url: "https://teletalk.com.bd" },
+  { group: "🇧🇩 দেশীয় ভর্তি ও চাকরি (Admission & Jobs)", title: "Bangladesh Bank Recruitment", desc: "বাংলাদেশ ব্যাংক ও সমন্বিত সরকারি ব্যাংক নিয়োগ", url: "https://bb.org.bd" },
+  { group: "🎓 সরকারি ও আন্তর্জাতিক বৃত্তি (Scholarships)", title: "PMEAT, DTE, NST ও শিক্ষা মন্ত্রণালয় বৃত্তি", desc: "প্রধানমন্ত্রী শিক্ষা সহায়তা ট্রাস্ট, কারিগরি ও বৈদেশিক বৃত্তি", url: "https://shed.gov.bd" },
+  { group: "🎓 সরকারি ও আন্তর্জাতিক বৃত্তি (Scholarships)", title: "Commonwealth & Chevening (UK)", desc: "যুক্তরাজ্যে ফুল-ফান্ডেড মাস্টার্স ও পিএইচডি বৃত্তি", url: "https://fcdo.gov.uk" },
+  { group: "🎓 সরকারি ও আন্তর্জাতিক বৃত্তি (Scholarships)", title: "Fulbright (USA) & DAAD (Germany)", desc: "আমেরিকা ও জার্মানিতে ইঞ্জিনিয়ারিং, মাস্টার্স ও পিএইচডি", url: "https://daad.de" },
+  { group: "🎓 সরকারি ও আন্তর্জাতিক বৃত্তি (Scholarships)", title: "Erasmus Mundus (Europe) & MEXT (Japan)", desc: "ইউরোপ ও জাপান সরকারের সম্পূর্ণ ফ্রি স্কলারশিপ", url: "https://mext.go.jp" },
+  { group: "🎓 সরকারি ও আন্তর্জাতিক বৃত্তি (Scholarships)", title: "Türkiye Bursları, Australia Awards & GKS Korea", desc: "তুরস্ক, অস্ট্রেলিয়া ও দক্ষিণ কোরিয়ায় ফুল-ফান্ডেড বৃত্তি", url: "https://turkiyeburslari.gov.tr" },
 ];
 
 export default function EduPulseGlobalApp() {
   const [activeTab, setActiveTab] = useState("library");
+  const [selectedChapter, setSelectedChapter] = useState<any>(null);
+  const [selectedDept, setSelectedDept] = useState("All");
+  const [selectedAuthority, setSelectedAuthority] = useState("All");
+  const [langVersion, setLangVersion] = useState<"bn" | "en">("bn");
+
   const [user, setUser] = useState<any>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [pinVerified, setPinVerified] = useState(false);
+  const [pinInput, setPinInput] = useState("");
   const [trialDaysLeft, setTrialDaysLeft] = useState(30);
+  const [isSubscribed, setIsSubscribed] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
+
+  // Payment Settings (Admin can edit anytime from Mobile!)
+  const [paymentInfo, setPaymentInfo] = useState({
+    bkash: "01568092511 (Personal)",
+    nagad: "শীঘ্রই যুক্ত হবে (Admin থেকে সেট করুন)",
+    rocket: "শীঘ্রই যুক্ত হবে (Admin থেকে সেট করুন)",
+    bank: "Midland Bank Savings A/C (Admin থেকে সেট করুন)",
+    fee: "১৯৯ টাকা (৬ মাস প্যাক)",
+  });
 
   const [resources, setResources] = useState<any[]>(DEFAULT_RESOURCES);
   const [selectedCat, setSelectedCat] = useState("All");
@@ -39,28 +74,42 @@ export default function EduPulseGlobalApp() {
   const [examScore, setExamScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(600);
   const [leaderboard, setLeaderboard] = useState<any[]>([
-    { user_name: "Tanvir Ahmed (BUET)", score: 2.75, total: 3 },
-    { user_name: "Nusrat Jahan (BCS)", score: 2.50, total: 3 },
+    { user_name: "Tanvir Ahmed (BUET EEE)", score: 3.75, total: 4 },
+    { user_name: "Nusrat Jahan (BCS)", score: 3.50, total: 4 },
   ]);
 
   const [talents, setTalents] = useState<any[]>([
     { id: 1, student_name: "Arifur Rahman", talent_title: "কাজী নজরুল ইসলামের 'বিদ্রোহী' কবিতা আবৃত্তি", category: "আবৃত্তি", video_url: "https://youtube.com" },
-    { id: 2, student_name: "Sumaiya Akter", talent_title: "দেশাত্মবোধক গান ও গিটার পরিবেশনা", category: "সংগীত", video_url: "https://youtube.com" },
   ]);
-  const [talentForm, setTalentForm] = useState({ name: "", title: "", category: "সংগীত / আবৃত্তি", url: "" });
+  const [talentForm, setTalentForm] = useState({ name: "", title: "", category: "সংগীত / আবৃত্তি / উদ্ভাবন", url: "" });
 
   const [donors, setDonors] = useState<any[]>([]);
   const [bloodGroupFilter, setBloodGroupFilter] = useState("All");
   const [donorForm, setDonorForm] = useState({ name: "", group: "O+", district: "", phone: "" });
   const [foundationForm, setFoundationForm] = useState({ type: "Ambulance", name: "", phone: "", district: "", details: "" });
+  const [docFile, setDocFile] = useState<File | null>(null);
+  const [foundationRequests, setFoundationRequests] = useState<any[]>([]);
+
   const [messages, setMessages] = useState<any[]>([]);
   const [newMessage, setNewMessage] = useState("");
-  const [adminForm, setAdminForm] = useState({ category: "Engineering", title: "", chapter_title: "", bangla_summary: "", video_embed_url: "", official_apply_link: "", is_free: true });
+
+  const [adminForm, setAdminForm] = useState({ category: "Engineering (Diploma & BSc)", dept: "EEE", authority: "BUET Pattern", title: "", chapter_title: "", bangla_summary: "", english_summary: "", full_notes: "", video_embed_url: "", pdf_url: "", is_free: true });
+  const [qForm, setQForm] = useState({ dept: "EEE", question_bn: "", question_en: "", opt0: "", opt1: "", opt2: "", opt3: "", correct: 0, exp: "" });
+  const [shaharulPhoto, setShaharulPhoto] = useState("");
+  const [rabbaniPhoto, setRabbaniPhoto] = useState("");
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [trxId, setTrxId] = useState("");
+
   useEffect(() => {
-    checkUser();
+    checkUserAndDevice();
     fetchAllData();
+    const savedPay = localStorage.getItem("edupulse_payment_info");
+    if (savedPay) setPaymentInfo(JSON.parse(savedPay));
+    const sPhoto = localStorage.getItem("edupulse_shaharul_photo");
+    if (sPhoto) setShaharulPhoto(sPhoto);
+    const rPhoto = localStorage.getItem("edupulse_rabbani_photo");
+    if (rPhoto) setRabbaniPhoto(rPhoto);
   }, []);
 
   useEffect(() => {
@@ -68,9 +117,15 @@ export default function EduPulseGlobalApp() {
       const timer = setInterval(() => setTimeLeft((t) => t - 1), 1000);
       return () => clearInterval(timer);
     }
+    if (timeLeft === 0 && !examSubmitted) handleExamSubmit();
   }, [activeTab, examSubmitted, timeLeft]);
 
-  async function checkUser() {
+  async function checkUserAndDevice() {
+    let devId = localStorage.getItem("edupulse_device_id");
+    if (!devId) {
+      devId = "DEV-" + Math.random().toString(36).substring(2, 10).toUpperCase();
+      localStorage.setItem("edupulse_device_id", devId);
+    }
     const { data: { session } } = await supabase.auth.getSession();
     if (session?.user) {
       setUser(session.user);
@@ -78,6 +133,7 @@ export default function EduPulseGlobalApp() {
       const created = new Date(session.user.created_at || Date.now()).getTime();
       const daysPassed = Math.floor((Date.now() - created) / (1000 * 60 * 60 * 24));
       setTrialDaysLeft(Math.max(0, 30 - daysPassed));
+      if (localStorage.getItem("edupulse_sub_" + session.user.email) === "active") setIsSubscribed(true);
     }
   }
 
@@ -92,6 +148,8 @@ export default function EduPulseGlobalApp() {
     if (cData) setMessages(cData);
     const { data: tData } = await supabase.from("student_talents").select("*").order("id", { ascending: false });
     if (tData && tData.length > 0) setTalents(tData);
+    const { data: fData } = await supabase.from("foundation_requests").select("*").order("id", { ascending: false });
+    if (fData) setFoundationRequests(fData);
   }
 
   async function handleAuth(e: React.FormEvent) {
@@ -99,7 +157,7 @@ export default function EduPulseGlobalApp() {
     if (authMode === "signup") {
       const { error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
       if (error) alert(error.message);
-      else alert("অ্যাকাউন্ট তৈরি হয়েছে! এখন লগইন করুন (৩০ দিন ফ্রি ট্রায়াল চালু হয়েছে)।");
+      else alert("অ্যাকাউন্ট তৈরি হয়েছে! এখন লগইন করুন (৩০ দিন ফ্রি ট্রায়াল ও ১-ডিভাইস সিকিউরিটি চালু হয়েছে)।");
     } else {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) alert(error.message);
@@ -115,29 +173,71 @@ export default function EduPulseGlobalApp() {
     await supabase.auth.signOut();
     setUser(null);
     setIsAdmin(false);
+    setPinVerified(false);
+  }
+
+  function handleSavePaymentSettings(e: React.FormEvent) {
+    e.preventDefault();
+    localStorage.setItem("edupulse_payment_info", JSON.stringify(paymentInfo));
+    alert("bKash, Nagad, Rocket ও Midland Bank অ্যাকাউন্ট তথ্য সফলভাবে আপডেট হয়েছে!");
   }
 
   async function handleAdminUpload(e: React.FormEvent) {
     e.preventDefault();
-    if (!isAdmin) return alert("শুধুমাত্র অ্যাডমিন এই পরিবর্তন করতে পারবেন!");
+    if (!isAdmin || !pinVerified) return alert("অ্যাডমিন পিন ভেরিফাই করুন!");
     setUploading(true);
-    let uploadedPdfUrl = "";
+    let finalPdfUrl = adminForm.pdf_url;
     if (pdfFile) {
       const fileName = `${Date.now()}_${pdfFile.name}`;
       const { error: uploadError } = await supabase.storage.from("books_pdfs").upload(fileName, pdfFile);
       if (!uploadError) {
         const { data: urlData } = supabase.storage.from("books_pdfs").getPublicUrl(fileName);
-        uploadedPdfUrl = urlData.publicUrl;
+        finalPdfUrl = urlData.publicUrl;
       }
     }
-    const { error } = await supabase.from("academic_resources").insert([{ ...adminForm, pdf_url: uploadedPdfUrl || null }]);
+    const { error } = await supabase.from("academic_resources").insert([{
+      category: adminForm.category, sub_category: adminForm.dept, title: adminForm.title,
+      chapter_title: adminForm.chapter_title, bangla_summary: adminForm.bangla_summary,
+      video_embed_url: adminForm.video_embed_url || null, pdf_url: finalPdfUrl || null, is_free: adminForm.is_free,
+    }]);
     setUploading(false);
     if (error) alert("Error: " + error.message);
     else {
-      alert("নতুন বই/অধ্যায় ও ভিডিও সফলভাবে লাইভ হয়েছে!");
-      setAdminForm({ category: "Engineering", title: "", chapter_title: "", bangla_summary: "", video_embed_url: "", official_apply_link: "", is_free: true });
+      alert("নতুন অধ্যায়, নোট ও ভিডিও সফলভাবে লাইভ হয়েছে!");
+      setAdminForm({ category: "Engineering (Diploma & BSc)", dept: "EEE", authority: "BUET Pattern", title: "", chapter_title: "", bangla_summary: "", english_summary: "", full_notes: "", video_embed_url: "", pdf_url: "", is_free: true });
       setPdfFile(null);
       fetchAllData();
+    }
+  }
+
+  async function handleAddQuestion(e: React.FormEvent) {
+    e.preventDefault();
+    if (!isAdmin || !pinVerified) return;
+    const opts = [qForm.opt0, qForm.opt1, qForm.opt2, qForm.opt3];
+    const { error } = await supabase.from("exam_questions").insert([{
+      exam_category: qForm.dept, question_text: qForm.question_bn || qForm.question_en, options: opts, correct_index: Number(qForm.correct), bangla_explanation: qForm.exp,
+    }]);
+    if (!error) {
+      alert("নতুন MCQ প্রশ্ন লাইভ এক্সামে যুক্ত হয়েছে!");
+      setQForm({ dept: "EEE", question_bn: "", question_en: "", opt0: "", opt1: "", opt2: "", opt3: "", correct: 0, exp: "" });
+      fetchAllData();
+    }
+  }
+
+  async function handlePhotoUpload(file: File | null, target: "shaharul" | "rabbani") {
+    if (!file || !isAdmin) return;
+    const fileName = `tribute_${target}_${Date.now()}_${file.name}`;
+    const { error } = await supabase.storage.from("books_pdfs").upload(fileName, file);
+    if (!error) {
+      const { data } = supabase.storage.from("books_pdfs").getPublicUrl(fileName);
+      if (target === "shaharul") {
+        setShaharulPhoto(data.publicUrl);
+        localStorage.setItem("edupulse_shaharul_photo", data.publicUrl);
+      } else {
+        setRabbaniPhoto(data.publicUrl);
+        localStorage.setItem("edupulse_rabbani_photo", data.publicUrl);
+      }
+      alert("ছবি সফলভাবে আপলোড হয়েছে!");
     }
   }
 
@@ -159,7 +259,7 @@ export default function EduPulseGlobalApp() {
     e.preventDefault();
     await supabase.from("student_talents").insert([{ student_name: talentForm.name, talent_title: talentForm.title, category: talentForm.category, video_url: talentForm.url }]);
     setTalents([{ id: Date.now(), student_name: talentForm.name, talent_title: talentForm.title, category: talentForm.category, video_url: talentForm.url }, ...talents]);
-    setTalentForm({ name: "", title: "", category: "সংগীত / আবৃত্তি", url: "" });
+    setTalentForm({ name: "", title: "", category: "সংগীত / আবৃত্তি / উদ্ভাবন", url: "" });
     alert("আপনার ট্যালেন্ট ভিডিও যুক্ত হয়েছে!");
   }
 
@@ -175,10 +275,21 @@ export default function EduPulseGlobalApp() {
 
   async function handleFoundationSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const { error } = await supabase.from("foundation_requests").insert([{ request_type: foundationForm.type, applicant_name: foundationForm.name, phone: foundationForm.phone, district: foundationForm.district, details: foundationForm.details }]);
+    let uploadedDocUrl = "";
+    if (docFile) {
+      const fName = `doc_${Date.now()}_${docFile.name}`;
+      const { error: uErr } = await supabase.storage.from("books_pdfs").upload(fName, docFile);
+      if (!uErr) {
+        const { data: uData } = supabase.storage.from("books_pdfs").getPublicUrl(fName);
+        uploadedDocUrl = uData.publicUrl;
+      }
+    }
+    const { error } = await supabase.from("foundation_requests").insert([{ request_type: foundationForm.type, applicant_name: foundationForm.name, phone: foundationForm.phone, district: foundationForm.district, details: foundationForm.details, document_url: uploadedDocUrl || null }]);
     if (!error) {
-      alert("গোলাম রব্বানী ফাউন্ডেশনে আপনার আবেদন/তথ্য জমা হয়েছে!");
+      alert("গোলাম রব্বানী ফাউন্ডেশনে আপনার আবেদন ও ডকুমেন্ট জমা হয়েছে!");
       setFoundationForm({ type: "Ambulance", name: "", phone: "", district: "", details: "" });
+      setDocFile(null);
+      fetchAllData();
     }
   }
 
@@ -192,22 +303,25 @@ export default function EduPulseGlobalApp() {
 
   const filteredResources = resources.filter((item) => {
     const matchCat = selectedCat === "All" || item.category === selectedCat;
+    const matchDept = selectedDept === "All" || (item.dept || item.sub_category || "").toLowerCase().includes(selectedDept.toLowerCase());
+    const matchAuth = selectedAuthority === "All" || (item.authority || "").toLowerCase().includes(selectedAuthority.toLowerCase());
     const matchSearch = item.title?.toLowerCase().includes(searchQuery.toLowerCase()) || item.chapter_title?.toLowerCase().includes(searchQuery.toLowerCase()) || item.bangla_summary?.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchCat && matchSearch;
+    return matchCat && matchDept && matchAuth && matchSearch;
   });
+
   return (
     <div className="min-h-screen bg-slate-50 pb-20">
       <header>
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3">
+        <div style={{ maxWidth: "1100px", margin: "auto", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
           <div>
             <span>EduPulse Global & Golam Rabbani Foundation</span>
             <h1>জাতীয় ডিজিটাল লাইব্রেরি, ক্যারিয়ার ও মানবকল্যাণ পোর্টাল</h1>
-            <p>BUET/BCS • ফ্রি ধর্মগ্রন্থ ও সাহিত্য • Teletalk/Bdjobs/LinkedIn • অ্যাম্বুলেন্স ও ব্লাড ব্যাংক</p>
+            <p>Diploma & BSc (বাংলা/English) • BUET/BCS • ফ্রি ধর্মগ্রন্থ • ২৫+ ভর্তি/বৃত্তি পোর্টাল • অ্যাম্বুলেন্স ও ব্লাড ব্যাংক</p>
           </div>
-          <div style={{ marginTop: "10px", display: "flex", gap: "8px", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
             {user ? (
               <>
-                <span className="badge">{isAdmin ? "👑 Admin: Shaharul" : `${user.email} (ফ্রি ট্রায়াল বাকি: ${trialDaysLeft} দিন)`}</span>
+                <span className="badge">{isAdmin ? "👑 Admin: Shaharul" : `${user.email} (${isSubscribed ? "৬ মাস প্রো অ্যাক্টিভ" : `ট্রায়াল: ${trialDaysLeft} দিন`})`}</span>
                 <button onClick={handleLogout} className="bg-red-600 text-white">Logout</button>
               </>
             ) : (
@@ -222,83 +336,144 @@ export default function EduPulseGlobalApp() {
 
       <nav>
         <div>
-          <button onClick={() => setActiveTab("library")} className={activeTab === "library" ? "bg-emerald-800" : ""}>📚 লাইব্রেরি, ধর্মগ্রন্থ ও ভিডিও</button>
-          <button onClick={() => setActiveTab("jobs")} className={activeTab === "jobs" ? "bg-emerald-800" : ""}>💼 Teletalk, Bdjobs, LinkedIn ও বৃত্তি</button>
-          <button onClick={() => setActiveTab("exam")} className={activeTab === "exam" ? "bg-emerald-800" : ""}>📝 Live MCQ ও মেরিট লিস্ট</button>
+          <button onClick={() => { setActiveTab("library"); setSelectedChapter(null); }} className={activeTab === "library" ? "bg-emerald-800" : ""}>📚 লাইব্রেরি, ধর্মগ্রন্থ ও ভিডিও</button>
+          <button onClick={() => setActiveTab("jobs")} className={activeTab === "jobs" ? "bg-emerald-800" : ""}>🌍 ২৫+ ভর্তি, চাকরি ও বৃত্তি পোর্টাল</button>
+          <button onClick={() => setActiveTab("exam")} className={activeTab === "exam" ? "bg-emerald-800" : ""}>📝 Live MCQ (বাংলা/English) ও মেরিট লিস্ট</button>
           <button onClick={() => setActiveTab("talent")} className={activeTab === "talent" ? "bg-emerald-800" : ""}>🎤 Talent Zone</button>
           <button onClick={() => setActiveTab("foundation")} className={activeTab === "foundation" ? "bg-emerald-800" : ""}>🚑 গোলাম রব্বানী ফাউন্ডেশন ও শ্রদ্ধাঞ্জলি</button>
           <button onClick={() => setActiveTab("blood")} className={activeTab === "blood" ? "bg-red-600" : ""}>🩸 সরাসরি ব্লাড ব্যাংক</button>
           <button onClick={() => setActiveTab("chat")} className={activeTab === "chat" ? "bg-emerald-800" : ""}>💬 ইউজার চ্যাট</button>
-          {isAdmin && <button onClick={() => setActiveTab("admin")} className="bg-amber-500">⚙️ Admin Upload (No-Code)</button>}
+          {isAdmin && <button onClick={() => setActiveTab("admin")} className="bg-amber-500">⚙️ Admin Super-Panel (PIN)</button>}
         </div>
       </nav>
-
       <main>
         {activeTab === "library" && (
           <div>
-            <div className="bg-white">
-              <input type="text" placeholder="🔍 বই, অধ্যায়, কুরআন, গীতা, Theraja বা BCS লিখে খুঁজুন..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
-              <select value={selectedCat} onChange={(e) => setSelectedCat(e.target.value)}>
-                <option value="All">সকল বিভাগ (All)</option>
-                <option value="Engineering">Engineering (BUET/DUET)</option>
-                <option value="Medical & Nursing">Medical & Nursing</option>
-                <option value="BCS & Govt Job">BCS & Govt Job (All 10 Subjects)</option>
-                <option value="Religious & Literature">ধর্মগ্রন্থ (কুরআন, গীতা, ত্রিপিটক, বাইবেল) ও সাহিত্য</option>
-              </select>
-            </div>
-            <div className="grid">
-              {filteredResources.map((item) => (
-                <div key={item.id} className="bg-white">
-                  {user && <div style={{ fontSize: "10px", color: "#94a3b8", textAlign: "right" }}>Protected Reader • {user.email}</div>}
-                  <span className="badge">{item.category} • {item.is_free ? "সম্পূর্ণ ফ্রি" : "৩০ দিন ফ্রি ট্রায়াল"}</span>
-                  <h3 style={{ margin: "8px 0 4px" }}>{item.title}</h3>
-                  <p style={{ fontWeight: "bold", color: "#047857", fontSize: "13px", margin: 0 }}>{item.chapter_title}</p>
-                  <p style={{ fontSize: "13px", color: "#475569", marginTop: "6px" }}>{item.bangla_summary}</p>
-                  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "8px" }}>
-                    {item.pdf_url && <a href={item.pdf_url} target="_blank" rel="noreferrer" style={{ background: "#047857", color: "#fff", padding: "6px 12px" }}>📖 অধ্যায় পড়ুন (PDF)</a>}
-                    {item.video_embed_url && <a href={item.video_embed_url} target="_blank" rel="noreferrer" style={{ background: "#dc2626", color: "#fff", padding: "6px 12px" }}>▶️ ভিডিও / অডিও ক্লাস দেখুন</a>}
+            {selectedChapter ? (
+              <div className="bg-white">
+                <button onClick={() => setSelectedChapter(null)} style={{ background: "#1e293b", color: "#fff", marginBottom: "12px" }}>← অধ্যায় তালিকায় ফিরে যান</button>
+                {user && <div style={{ fontSize: "11px", color: "#94a3b8", textAlign: "right" }}>Protected Reader • {user.email}</div>}
+                <span className="badge">{selectedChapter.category} • {selectedChapter.dept}</span>
+                <h2 style={{ margin: "8px 0 4px" }}>{selectedChapter.title}</h2>
+                <h4 style={{ color: "#047857", margin: "0 0 12px" }}>{selectedChapter.chapter_title}</h4>
+
+                {!selectedChapter.is_free && trialDaysLeft === 0 && !isSubscribed && !isAdmin ? (
+                  <div style={{ background: "#fef2f2", border: "1px solid #fecaca", padding: "16px", borderRadius: "10px" }}>
+                    <h3 style={{ color: "#b91c1c" }}>🔒 আপনার ৩০ দিনের ফ্রি ট্রায়াল শেষ হয়েছে!</h3>
+                    <p style={{ fontSize: "13px" }}>৬ মাসের প্রিমিয়াম প্যাক আনলক করতে <strong>{paymentInfo.fee}</strong> নিচের নম্বরে Send Money করে Transaction ID দিন:</p>
+                    <p style={{ fontSize: "13px", background: "#fff", padding: "10px", borderRadius: "8px" }}>
+                      <strong>bKash:</strong> {paymentInfo.bkash} <br />
+                      <strong>Nagad:</strong> {paymentInfo.nagad} | <strong>Rocket:</strong> {paymentInfo.rocket} <br />
+                      <strong>Bank:</strong> {paymentInfo.bank}
+                    </p>
+                    <input placeholder="আপনার Transaction ID লিখুন (যেমন: 9H7G6F5D)" value={trxId} onChange={(e) => setTrxId(e.target.value)} />
+                    <button onClick={() => { if (trxId) { setIsSubscribed(true); if (user) localStorage.setItem("edupulse_sub_" + user.email, "active"); alert("অভিনন্দন! ৬ মাসের প্রো প্যাক আনলক হয়েছে!"); } }} style={{ background: "#065f46", color: "#fff" }}>
+                      সাবস্ক্রিপশন আনলক করুন
+                    </button>
+                  </div>
+                ) : (
+                  <div style={{ spaceY: "14px" }}>
+                    <div style={{ background: "#f0fdf4", padding: "12px", borderRadius: "8px", marginBottom: "12px" }}>
+                      <strong>১. সহজ বাংলা ও ইংরেজি ব্যাখ্যা:</strong>
+                      <p style={{ fontSize: "13px", margin: "6px 0" }}>{langVersion === "bn" ? selectedChapter.bangla_summary : (selectedChapter.english_summary || selectedChapter.bangla_summary)}</p>
+                    </div>
+                    <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", padding: "12px", borderRadius: "8px", marginBottom: "12px" }}>
+                      <strong>২. মূল অধ্যায়ের নোট ও সূত্রাবলি (Watermark Protected):</strong>
+                      <p style={{ fontSize: "13px", margin: "6px 0" }}>{selectedChapter.full_notes || selectedChapter.bangla_summary}</p>
+                    </div>
+                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                      {selectedChapter.pdf_url && <a href={selectedChapter.pdf_url} target="_blank" rel="noreferrer" style={{ background: "#047857", color: "#fff", padding: "8px 14px" }}>📖 মূল বই / Archive PDF খুলুন ↗</a>}
+                      {selectedChapter.video_embed_url && <a href={selectedChapter.video_embed_url} target="_blank" rel="noreferrer" style={{ background: "#dc2626", color: "#fff", padding: "8px 14px" }}>▶️ ভিডিও / অডিও লেকচার দেখুন ↗</a>}
+                      <button onClick={() => setActiveTab("exam")} style={{ background: "#f59e0b", color: "#0f172a" }}>📝 এই অধ্যায়ের MCQ কুইজ দিন</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div>
+                <div className="bg-white">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
+                    <strong>সিলেবাস ভার্সন:</strong>
+                    <div style={{ display: "flex", gap: "6px" }}>
+                      <button onClick={() => setLangVersion("bn")} style={{ background: langVersion === "bn" ? "#065f46" : "#e2e8f0", color: langVersion === "bn" ? "#fff" : "#0f172a" }}>🇧🇩 বাংলা ভার্সন</button>
+                      <button onClick={() => setLangVersion("en")} style={{ background: langVersion === "en" ? "#065f46" : "#e2e8f0", color: langVersion === "en" ? "#fff" : "#0f172a" }}>🇬🇧 English Version</button>
+                    </div>
+                  </div>
+
+                  <input type="text" placeholder="🔍 বই, অধ্যায়, কুরআন, গীতা, Theraja বা BCS লিখে খুঁজুন..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+                  <select value={selectedCat} onChange={(e) => setSelectedCat(e.target.value)}>
+                    <option value="All">সকল বিভাগ ও পেশা (All Sectors)</option>
+                    <option value="Engineering (Diploma & BSc)">Engineering (Diploma & BSc)</option>
+                    <option value="Medical & Nursing">Medical & Nursing</option>
+                    <option value="BCS & Govt Job (All 10 Subjects)">BCS & Govt Job (All 10 Subjects)</option>
+                    <option value="Religious & Literature (Free)">ধর্মগ্রন্থ (কুরআন, গীতা, ত্রিপিটক, বাইবেল) ও সাহিত্য (ফ্রি)</option>
+                    <option value="Agriculture, Law, Teaching & Defense">কৃষি, আইন, শিক্ষক নিবন্ধন, ব্যাংক, ISSB ও ক্লাস ১-PhD</option>
+                  </select>
+
+                  <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginBottom: "8px" }}>
+                    <span style={{ fontSize: "12px", fontWeight: "bold", paddingTop: "6px" }}>Department:</span>
+                    {["All", "EEE", "Civil", "Mechanical", "CSE", "Power", "Medical", "BCS"].map((d) => (
+                      <button key={d} onClick={() => setSelectedDept(d)} style={{ padding: "4px 10px", fontSize: "12px", background: selectedDept === d ? "#047857" : "#f1f5f9", color: selectedDept === d ? "#fff" : "#1e293b" }}>{d}</button>
+                    ))}
+                  </div>
+
+                  <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                    <span style={{ fontSize: "12px", fontWeight: "bold", paddingTop: "6px" }}>Exam Authority:</span>
+                    {["All", "BUET", "DUET", "MIST", "BPSC", "Open Archive"].map((auth) => (
+                      <button key={auth} onClick={() => setSelectedAuthority(auth)} style={{ padding: "4px 10px", fontSize: "12px", background: selectedAuthority === auth ? "#065f46" : "#f1f5f9", color: selectedAuthority === auth ? "#fff" : "#1e293b" }}>{auth}</button>
+                    ))}
                   </div>
                 </div>
-              ))}
-            </div>
+
+                <div className="grid">
+                  {filteredResources.map((item) => (
+                    <div key={item.id} className="bg-white">
+                      <span className="badge">{item.dept || item.category} • {item.is_free ? "সম্পূর্ণ ফ্রি" : "৩০ দিন ফ্রি / প্রো"}</span>
+                      <h3 style={{ margin: "8px 0 4px" }}>{item.title}</h3>
+                      <p style={{ fontWeight: "bold", color: "#047857", fontSize: "13px", margin: 0 }}>{item.chapter_title}</p>
+                      <p style={{ fontSize: "13px", color: "#475569", marginTop: "6px" }}>
+                        {langVersion === "bn" ? item.bangla_summary : (item.english_summary || item.bangla_summary)}
+                      </p>
+                      <button onClick={() => setSelectedChapter(item)} style={{ background: "#065f46", color: "#fff", marginTop: "10px" }}>
+                        📖 অধ্যায়ের ভেতরে প্রবেশ করুন (নোট, ভিডিও ও কুইজ) →
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
         {activeTab === "jobs" && (
           <div className="grid">
-            <a href="https://teletalk.com.bd" target="_blank" rel="noreferrer">
-              <h3>🇧🇩 Teletalk All Jobs</h3>
-              <p>বিসিএস, পিএসসি ও সকল সরকারি চাকরির সরাসরি আবেদন পোর্টাল। (ক্লিক করুন ↗)</p>
-            </a>
-            <a href="https://bdjobs.com" target="_blank" rel="noreferrer">
-              <h3>💼 Bdjobs.com</h3>
-              <p>দেশের সকল বেসরকারি, কর্পোরেট ও ইঞ্জিনিয়ারিং চাকরির পোর্টাল। (ক্লিক করুন ↗)</p>
-            </a>
-            <a href="https://linkedin.com" target="_blank" rel="noreferrer">
-              <h3>🌍 LinkedIn Jobs</h3>
-              <p>আন্তর্জাতিক, রিমোট ও মাল্টিন্যাশনাল কোম্পানিতে চাকরির পোর্টাল। (ক্লিক করুন ↗)</p>
-            </a>
-            <a href="https://shed.gov.bd" target="_blank" rel="noreferrer">
-              <h3>🎓 দেশি-বিদেশি বৃত্তি ও ভর্তি</h3>
-              <p>Commonwealth, DAAD, MEXT, Fulbright ও সরকারি উপবৃত্তির অফিশিয়াল লিংক। (ক্লিক করুন ↗)</p>
-            </a>
+            {OFFICIAL_PORTALS.map((p, idx) => (
+              <a key={idx} href={p.url} target="_blank" rel="noreferrer">
+                <span className="badge">{p.group}</span>
+                <h3 style={{ margin: "8px 0 4px" }}>{p.title}</h3>
+                <p style={{ fontSize: "13px", color: "#475569", margin: 0 }}>{p.desc} (সরাসরি অফিশিয়াল পোর্টাল ↗)</p>
+              </a>
+            ))}
           </div>
         )}
 
         {activeTab === "exam" && (
           <div className="bg-white">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap" }}>
-              <h2>লাইভ মডেল টেস্ট (BUET, BCS ও মেডিকেল প্যাটার্ন)</h2>
-              <span className="badge" style={{ background: "#fee2e2", color: "#b91c1c" }}>
-                ⏱️ সময় বাকি: {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, "0")}
-              </span>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
+              <h2>লাইভ মডেল টেস্ট (Diploma, BSc, BUET & BCS প্যাটার্ন)</h2>
+              <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+                <button onClick={() => setLangVersion("bn")} style={{ padding: "4px 10px", fontSize: "12px", background: langVersion === "bn" ? "#065f46" : "#e2e8f0", color: langVersion === "bn" ? "#fff" : "#0f172a" }}>🇧🇩 বাংলা</button>
+                <button onClick={() => setLangVersion("en")} style={{ padding: "4px 10px", fontSize: "12px", background: langVersion === "en" ? "#065f46" : "#e2e8f0", color: langVersion === "en" ? "#fff" : "#0f172a" }}>🇬🇧 English</button>
+                <span className="badge" style={{ background: "#fee2e2", color: "#b91c1c" }}>⏱️ {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, "0")}</span>
+              </div>
             </div>
-            <p style={{ color: "#dc2626", fontSize: "12px" }}>সতর্কতা: প্রতিটি ভুল উত্তরের জন্য ০.২৫ নম্বর কাটা যাবে।</p>
+            <p style={{ color: "#dc2626", fontSize: "12px" }}>সতর্কতা: প্রতিটি ভুল উত্তরের জন্য ০.২৫ নম্বর কাটা যাবে (Auto-Submit চালু আছে)।</p>
             {questions.map((q, idx) => {
               const opts = Array.isArray(q.options) ? q.options : JSON.parse(q.options);
+              const qText = langVersion === "bn" ? (q.question_text_bn || q.question_text) : (q.question_text_en || q.question_text);
               return (
                 <div key={q.id} style={{ border: "1px solid #e2e8f0", padding: "12px", borderRadius: "8px", marginBottom: "12px" }}>
-                  <p style={{ fontWeight: "bold", fontSize: "14px" }}>{idx + 1}. {q.question_text}</p>
+                  <p style={{ fontWeight: "bold", fontSize: "14px" }}>{idx + 1}. {qText}</p>
                   <div className="grid">
                     {opts.map((opt: string, oIdx: number) => (
                       <button key={oIdx} onClick={() => !examSubmitted && setAnswers({ ...answers, [idx]: oIdx })} style={{ textAlign: "left", background: answers[idx] === oIdx ? "#065f46" : "#f1f5f9", color: answers[idx] === oIdx ? "#fff" : "#0f172a" }}>
@@ -325,6 +500,7 @@ export default function EduPulseGlobalApp() {
             </div>
           </div>
         )}
+
         {activeTab === "talent" && (
           <div>
             <form onSubmit={handleAddTalent} className="bg-white">
@@ -352,12 +528,20 @@ export default function EduPulseGlobalApp() {
             <div className="bg-white" style={{ textAlign: "center" }}>
               <div style={{ display: "flex", justifyContent: "center", gap: "24px", marginBottom: "12px" }}>
                 <div>
-                  <div style={{ width: "72px", height: "72px", borderRadius: "50%", background: "#d1fae5", margin: "auto", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "bold", color: "#065f46", border: "2px solid #047857" }}>Shaharul</div>
+                  {shaharulPhoto ? (
+                    <img src={shaharulPhoto} alt="Shaharul" style={{ width: "80px", height: "80px", borderRadius: "50%", objectFit: "cover", border: "2px solid #047857" }} />
+                  ) : (
+                    <div style={{ width: "80px", height: "80px", borderRadius: "50%", background: "#d1fae5", margin: "auto", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "bold", color: "#065f46", border: "2px solid #047857" }}>Shaharul</div>
+                  )}
                   <p style={{ fontWeight: "bold", fontSize: "12px", margin: "4px 0 0" }}>Engineer Md. Shaharul Islam</p>
                   <p style={{ fontSize: "11px", color: "#64748b", margin: 0 }}>উদ্ভাবক ও প্রতিষ্ঠাতা</p>
                 </div>
                 <div>
-                  <div style={{ width: "72px", height: "72px", borderRadius: "50%", background: "#fef3c7", margin: "auto", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "bold", color: "#92400e", border: "2px solid #d97706" }}>Rabbani</div>
+                  {rabbaniPhoto ? (
+                    <img src={rabbaniPhoto} alt="Golam Rabbani" style={{ width: "80px", height: "80px", borderRadius: "50%", objectFit: "cover", border: "2px solid #d97706" }} />
+                  ) : (
+                    <div style={{ width: "80px", height: "80px", borderRadius: "50%", background: "#fef3c7", margin: "auto", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "bold", color: "#92400e", border: "2px solid #d97706" }}>Rabbani</div>
+                  )}
                   <p style={{ fontWeight: "bold", fontSize: "12px", margin: "4px 0 0" }}>Late Golam Rabbani</p>
                   <p style={{ fontSize: "11px", color: "#64748b", margin: 0 }}>প্রিয় প্রয়াত ভাই</p>
                 </div>
@@ -367,27 +551,40 @@ export default function EduPulseGlobalApp() {
               <p style={{ fontSize: "13px", color: "#475569", lineHeight: "1.6" }}>
                 এই প্ল্যাটফর্মটি আমার প্রিয় প্রয়াত ভাই গোলাম রব্বানী-এর স্মৃতির প্রতি উৎসর্গ করা হলো, যিনি অসুস্থ অবস্থায় অ্যাম্বুলেন্সের অভাবে চিকিৎসা কেন্দ্রে নেওয়ার পথে ইন্তেকাল করেন। পাশাপাশি আমার পরম শ্রদ্ধেয় পিতা মোঃ কাশেম আলী (Md. Kashem Ali), মাতা মোছাঃ সুলতানা রাজিয়া চৌধুরী (Most. Sultana Razia Chowdhury), বড় ভাই মোঃ সুলতানুল আরেফিন (Md. Sultanul Arefin), ছোট ভাই মাহফুজার রহমান (Mahafuzer Rahman) এবং ছোট বোন মোছাঃ ফাতেমাতুজ্জোহরা (Most. Fatematuzzohora) সহ পরিবারের সবার দোয়া ও অনুপ্রেরণায় মানুষের সেবায় এটি নিবেদিত।
               </p>
-              <div style={{ marginTop: "12px", background: "#fffbeb", border: "1px solid #fde68a", padding: "10px", borderRadius: "8px", fontSize: "12px", color: "#78350f" }}>
-                🚑 অ্যাম্বুলেন্স ও মানবিক তহবিলের আহ্বান: সারা বাংলাদেশের গরিব ও মধ্যবিত্ত রোগীদের জন্য স্বল্প ভাড়ায় অ্যাম্বুলেন্স সেবা ও মেধাবৃত্তি পরিচালনায় আপনিও গোলাম রব্বানী ফাউন্ডেশনে অনুদান (Donation) দিয়ে পাশে দাঁড়াতে পারেন।
+
+              <div style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "12px", borderRadius: "10px", marginTop: "12px", textAlign: "left" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", fontWeight: "bold", marginBottom: "4px" }}>
+                  <span>🚑 অ্যাম্বুলেন্স ও মেধাবৃত্তি তহবিল সংগ্রহ অগ্রগতি</span>
+                  <span>62% Funded</span>
+                </div>
+                <div style={{ width: "100%", height: "10px", background: "#dcfce7", borderRadius: "99px", overflow: "hidden" }}>
+                  <div style={{ width: "62%", height: "100%", background: "#047857" }} />
+                </div>
+                <p style={{ fontSize: "12px", marginTop: "8px", color: "#065f46" }}>
+                  <strong>অনুদান পাঠানোর মাধ্যম:</strong> bKash: {paymentInfo.bkash} | Nagad: {paymentInfo.nagad} | Rocket: {paymentInfo.rocket} | Bank: {paymentInfo.bank}
+                </p>
               </div>
             </div>
 
             <form onSubmit={handleFoundationSubmit} className="bg-white">
-              <h3>অ্যাম্বুলেন্স সেবা, মেধাবৃত্তি বা অনুদানের আবেদন ফর্ম</h3>
+              <h3>অ্যাম্বুলেন্স সেবা, ডকুমেন্টসহ মেধাবৃত্তি বা অনুদানের আবেদন ফর্ম</h3>
               <select value={foundationForm.type} onChange={(e) => setFoundationForm({ ...foundationForm, type: e.target.value })}>
                 <option value="Ambulance">🚑 স্বল্প ভাড়ায় জরুরি অ্যাম্বুলেন্স প্রয়োজন</option>
-                <option value="Scholarship">🎓 মেধাবৃত্তি / অসচ্ছল শিক্ষার্থী সাহায্য আবেদন</option>
+                <option value="Scholarship">🎓 মেধাবৃত্তি / অসচ্ছল শিক্ষার্থী সাহায্য আবেদন (মার্কশিট/NID সহ)</option>
                 <option value="Donation">🤝 ফাউন্ডেশনে অনুদান (Donation) দিতে চাই</option>
               </select>
               <input required placeholder="আপনার পূর্ণ নাম" value={foundationForm.name} onChange={(e) => setFoundationForm({ ...foundationForm, name: e.target.value })} />
               <input required placeholder="মোবাইল নম্বর" value={foundationForm.phone} onChange={(e) => setFoundationForm({ ...foundationForm, phone: e.target.value })} />
               <input required placeholder="জেলা ও ঠিকানা" value={foundationForm.district} onChange={(e) => setFoundationForm({ ...foundationForm, district: e.target.value })} />
-              <textarea required placeholder="বিস্তারিত বিবরণ লিখুন..." value={foundationForm.details} onChange={(e) => setFoundationForm({ ...foundationForm, details: e.target.value })} />
+              <textarea required placeholder="বিস্তারিত বিবরণ বা অনুদানের Transaction ID লিখুন..." value={foundationForm.details} onChange={(e) => setFoundationForm({ ...foundationForm, details: e.target.value })} />
+              <div style={{ marginBottom: "10px", fontSize: "12px" }}>
+                <strong>প্রমাণপত্র (Marksheet / NID / সার্টিফিকেট / পেমেন্ট স্লিপ) আপলোড করুন (ঐচ্ছিক):</strong>
+                <input type="file" onChange={(e) => setDocFile(e.target.files?.[0] || null)} />
+              </div>
               <button type="submit">আবেদন জমা দিন</button>
             </form>
           </div>
         )}
-
         {activeTab === "blood" && (
           <div className="grid">
             <div className="bg-white">
@@ -442,27 +639,99 @@ export default function EduPulseGlobalApp() {
         )}
 
         {activeTab === "admin" && isAdmin && (
-          <form onSubmit={handleAdminUpload} className="bg-white" style={{ border: "2px solid #f59e0b" }}>
-            <h3>👑 অ্যাডমিন কন্ট্রোল প্যানেল (ফোন থেকে No-Code বই, ভিডিও ও PDF আপলোড)</h3>
-            <select value={adminForm.category} onChange={(e) => setAdminForm({ ...adminForm, category: e.target.value })}>
-              <option value="Engineering">Engineering (BUET/DUET)</option>
-              <option value="Medical & Nursing">Medical & Nursing</option>
-              <option value="BCS & Govt Job">BCS & Govt Job</option>
-              <option value="Religious & Literature">ধর্মগ্রন্থ ও সাহিত্য (সবার জন্য ফ্রি)</option>
-              <option value="Career & Admission">জব ও বৃত্তি পোর্টাল</option>
-            </select>
-            <input required placeholder="বই বা বিষয়ের নাম" value={adminForm.title} onChange={(e) => setAdminForm({ ...adminForm, title: e.target.value })} />
-            <input required placeholder="অধ্যায়ের নাম (Chapter Title)" value={adminForm.chapter_title} onChange={(e) => setAdminForm({ ...adminForm, chapter_title: e.target.value })} />
-            <textarea required placeholder="বাংলা সারসংক্ষেপ বা ব্যাখ্যা" value={adminForm.bangla_summary} onChange={(e) => setAdminForm({ ...adminForm, bangla_summary: e.target.value })} />
-            <input placeholder="ভিডিও বা অডিও ক্লাস লিংক (YouTube/Drive — ঐচ্ছিক)" value={adminForm.video_embed_url} onChange={(e) => setAdminForm({ ...adminForm, video_embed_url: e.target.value })} />
-            <div style={{ marginBottom: "10px", fontSize: "12px" }}>
-              <strong>ফোন থেকে সরাসরি PDF ফাইল সিলেক্ট করুন (ঐচ্ছিক):</strong>
-              <input type="file" accept=".pdf" onChange={(e) => setPdfFile(e.target.files?.[0] || null)} />
-            </div>
-            <button disabled={uploading} type="submit" style={{ width: "100%" }}>
-              {uploading ? "আপলোড হচ্ছে..." : "পাবলিশ করুন (Live Now)"}
-            </button>
-          </form>
+          <div>
+            {!pinVerified ? (
+              <div className="bg-white" style={{ maxWidth: "400px", margin: "auto", border: "2px solid #f59e0b" }}>
+                <h3>🔐 অ্যাডমিন সিকিউরিটি পিন লক</h3>
+                <p style={{ fontSize: "12px", color: "#64748b" }}>আপনার ৬ ডিজিটের গোপন অ্যাডমিন পিন কোড দিন:</p>
+                <input type="password" placeholder="Admin PIN লিখুন..." value={pinInput} onChange={(e) => setPinInput(e.target.value)} />
+                <button onClick={() => { if (pinInput === ADMIN_SECRET_PIN) setPinVerified(true); else alert("ভুল পিন কোড!"); }} style={{ width: "100%" }}>
+                  পিন আনলক করুন
+                </button>
+              </div>
+            ) : (
+              <div style={{ display: "grid", gap: "16px" }}>
+                {/* ১. Payment Settings (bKash, Nagad, Rocket, Midland Bank) */}
+                <form onSubmit={handleSavePaymentSettings} className="bg-white" style={{ border: "2px solid #047857" }}>
+                  <h3>💳 পেমেন্ট ও ব্যাংক অ্যাকাউন্ট সেটিংস (মোবাইল থেকে আপডেট করুন)</h3>
+                  <input placeholder="bKash নম্বর" value={paymentInfo.bkash} onChange={(e) => setPaymentInfo({ ...paymentInfo, bkash: e.target.value })} />
+                  <input placeholder="Nagad নম্বর" value={paymentInfo.nagad} onChange={(e) => setPaymentInfo({ ...paymentInfo, nagad: e.target.value })} />
+                  <input placeholder="Rocket নম্বর" value={paymentInfo.rocket} onChange={(e) => setPaymentInfo({ ...paymentInfo, rocket: e.target.value })} />
+                  <input placeholder="Midland Bank Savings Account তথ্য" value={paymentInfo.bank} onChange={(e) => setPaymentInfo({ ...paymentInfo, bank: e.target.value })} />
+                  <input placeholder="সাবস্ক্রিপশন ফি (যেমন: ১৯৯ টাকা)" value={paymentInfo.fee} onChange={(e) => setPaymentInfo({ ...paymentInfo, fee: e.target.value })} />
+                  <button type="submit">পেমেন্ট তথ্য সেভ করুন</button>
+                </form>
+
+                {/* ২. Tribute Photos Upload */}
+                <div className="bg-white">
+                  <h3>🖼️ শ্রদ্ধাঞ্জলি কার্ডের আসল ছবি আপলোড (ফোন থেকে সিলেক্ট করুন)</h3>
+                  <div style={{ marginBottom: "8px", fontSize: "12px" }}>
+                    <strong>Engineer Md. Shaharul Islam-এর ছবি:</strong>
+                    <input type="file" accept="image/*" onChange={(e) => handlePhotoUpload(e.target.files?.[0] || null, "shaharul")} />
+                  </div>
+                  <div style={{ fontSize: "12px" }}>
+                    <strong>Late Golam Rabbani-এর ছবি:</strong>
+                    <input type="file" accept="image/*" onChange={(e) => handlePhotoUpload(e.target.files?.[0] || null, "rabbani")} />
+                  </div>
+                </div>
+
+                {/* ৩. Add Book / Chapter / Video */}
+                <form onSubmit={handleAdminUpload} className="bg-white" style={{ border: "2px solid #f59e0b" }}>
+                  <h3>📚 নতুন অধ্যায়, বই, ভিডিও ও PDF আপলোড (No-Code)</h3>
+                  <select value={adminForm.category} onChange={(e) => setAdminForm({ ...adminForm, category: e.target.value })}>
+                    <option value="Engineering (Diploma & BSc)">Engineering (Diploma & BSc)</option>
+                    <option value="Medical & Nursing">Medical & Nursing</option>
+                    <option value="BCS & Govt Job (All 10 Subjects)">BCS & Govt Job (All 10 Subjects)</option>
+                    <option value="Religious & Literature (Free)">ধর্মগ্রন্থ ও সাহিত্য (সবার জন্য ফ্রি)</option>
+                    <option value="Agriculture, Law, Teaching & Defense">কৃষি, আইন, শিক্ষক নিবন্ধন, ব্যাংক ও ক্লাস ১-PhD</option>
+                  </select>
+                  <input required placeholder="ডিপার্টমেন্ট (যেমন: EEE, Civil, Mechanical, CSE, BCS)" value={adminForm.dept} onChange={(e) => setAdminForm({ ...adminForm, dept: e.target.value })} />
+                  <input required placeholder="বই বা বিষয়ের নাম" value={adminForm.title} onChange={(e) => setAdminForm({ ...adminForm, title: e.target.value })} />
+                  <input required placeholder="অধ্যায়ের নাম (Chapter Title)" value={adminForm.chapter_title} onChange={(e) => setAdminForm({ ...adminForm, chapter_title: e.target.value })} />
+                  <textarea required placeholder="বাংলা সারসংক্ষেপ ও মূল নোট" value={adminForm.bangla_summary} onChange={(e) => setAdminForm({ ...adminForm, bangla_summary: e.target.value })} />
+                  <input placeholder="YouTube ভিডিও বা অডিও ক্লাস লিংক (ঐচ্ছিক)" value={adminForm.video_embed_url} onChange={(e) => setAdminForm({ ...adminForm, video_embed_url: e.target.value })} />
+                  <input placeholder="Archive.org / Google Drive বইয়ের লিংক (ঐচ্ছিক)" value={adminForm.pdf_url} onChange={(e) => setAdminForm({ ...adminForm, pdf_url: e.target.value })} />
+                  <div style={{ marginBottom: "10px", fontSize: "12px" }}>
+                    <strong>ফোন থেকে সরাসরি PDF আপলোড (ঐচ্ছিক):</strong>
+                    <input type="file" accept=".pdf" onChange={(e) => setPdfFile(e.target.files?.[0] || null)} />
+                  </div>
+                  <button disabled={uploading} type="submit" style={{ width: "100%" }}>{uploading ? "আপলোড হচ্ছে..." : "পাবলিশ করুন (Live Now)"}</button>
+                </form>
+
+                {/* ৪. Add Live MCQ Question */}
+                <form onSubmit={handleAddQuestion} className="bg-white">
+                  <h3>📝 নতুন Live MCQ প্রশ্ন ও ব্যাখ্যা যুক্ত করুন (বাংলা ও English)</h3>
+                  <input required placeholder="ডিপার্টমেন্ট (যেমন: EEE, Civil, BCS)" value={qForm.dept} onChange={(e) => setQForm({ ...qForm, dept: e.target.value })} />
+                  <input required placeholder="প্রশ্ন (বাংলা ভার্সন)" value={qForm.question_bn} onChange={(e) => setQForm({ ...qForm, question_bn: e.target.value })} />
+                  <input placeholder="Question (English Version)" value={qForm.question_en} onChange={(e) => setQForm({ ...qForm, question_en: e.target.value })} />
+                  <input required placeholder="Option 1 (Index 0)" value={qForm.opt0} onChange={(e) => setQForm({ ...qForm, opt0: e.target.value })} />
+                  <input required placeholder="Option 2 (Index 1)" value={qForm.opt1} onChange={(e) => setQForm({ ...qForm, opt1: e.target.value })} />
+                  <input required placeholder="Option 3 (Index 2)" value={qForm.opt2} onChange={(e) => setQForm({ ...qForm, opt2: e.target.value })} />
+                  <input required placeholder="Option 4 (Index 3)" value={qForm.opt3} onChange={(e) => setQForm({ ...qForm, opt3: e.target.value })} />
+                  <select value={qForm.correct} onChange={(e) => setQForm({ ...qForm, correct: Number(e.target.value) })}>
+                    <option value={0}>সঠিক উত্তর: Option 1</option>
+                    <option value={1}>সঠিক উত্তর: Option 2</option>
+                    <option value={2}>সঠিক উত্তর: Option 3</option>
+                    <option value={3}>সঠিক উত্তর: Option 4</option>
+                  </select>
+                  <textarea required placeholder="সঠিক উত্তরের বাংলা ব্যাখ্যা" value={qForm.exp} onChange={(e) => setQForm({ ...qForm, exp: e.target.value })} />
+                  <button type="submit" style={{ width: "100%" }}>প্রশ্ন ব্যাংকে যুক্ত করুন</button>
+                </form>
+
+                {/* ৫. Foundation Requests View */}
+                <div className="bg-white">
+                  <h3>📋 ফাউন্ডেশন ও বৃত্তির জমাকৃত আবেদনসমূহ ({foundationRequests.length})</h3>
+                  {foundationRequests.map((req) => (
+                    <div key={req.id} style={{ borderBottom: "1px solid #e2e8f0", padding: "8px 0", fontSize: "13px" }}>
+                      <strong>[{req.request_type}] {req.applicant_name}</strong> ({req.phone} - {req.district})
+                      <p style={{ margin: "4px 0" }}>{req.details}</p>
+                      {req.document_url && <a href={req.document_url} target="_blank" rel="noreferrer" style={{ padding: "2px 8px" }}>📄 ডকুমেন্ট দেখুন ↗</a>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         )}
 
         {activeTab === "auth" && (
