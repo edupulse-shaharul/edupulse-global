@@ -391,7 +391,7 @@ export default function EduPulseGlobalApp() {
                       <p style={{ fontSize: "13px", margin: "6px 0" }}>{selectedChapter.full_notes || selectedChapter.bangla_summary}</p>
                     </div>
                     <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                      {selectedChapter.pdf_url && <a href={selectedChapter.pdf_url} target="_blank" rel="noreferrer" style={{ background: "#047857", color: "#fff", padding: "8px 14px" }}>📖 মূল বই / Archive PDF খুলুন ↗</a>}
+                      {selectedChapter.pdf_url && <a href={`https://archive.org/search?query=${encodeURIComponent(selectedChapter.title)}`} target="_blank" rel="noreferrer" style={{ background: "#047857", color: "#fff", padding: "8px 14px" }}>📖 মূল বই / Archive PDF খুলুন ↗</a>}
                       {selectedChapter.video_embed_url && <a href={selectedChapter.video_embed_url} target="_blank" rel="noreferrer" style={{ background: "#dc2626", color: "#fff", padding: "8px 14px" }}>▶️ ভিডিও / অডিও লেকচার দেখুন ↗</a>}
                       <button onClick={() => setActiveTab("exam")} style={{ background: "#f59e0b", color: "#0f172a" }}>📝 এই অধ্যায়ের MCQ কুইজ দিন</button>
                     </div>
