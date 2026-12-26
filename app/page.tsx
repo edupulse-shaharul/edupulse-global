@@ -372,7 +372,8 @@ export default function EduPulseGlobalApp() {
                     </button>
                   </div>
                 ) : (
-                  <div style={{ spaceY: "14px" }}>
+                  <div style={{ display: "grid", gap: "14px"
+ }}>
                     <div style={{ background: "#f0fdf4", padding: "12px", borderRadius: "8px", marginBottom: "12px" }}>
                       <strong>১. সহজ বাংলা ও ইংরেজি ব্যাখ্যা:</strong>
                       <p style={{ fontSize: "13px", margin: "6px 0" }}>{langVersion === "bn" ? selectedChapter.bangla_summary : (selectedChapter.english_summary || selectedChapter.bangla_summary)}</p>
