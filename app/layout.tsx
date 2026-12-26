@@ -1,3 +1,4 @@
+import "./globals.css";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -8,10 +9,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="bn">
-      <head>
-        <script src="https://tailwindcss.com"></script>
-      </head>
-      <body className="bg-slate-50 text-slate-900 font-sans">{children}</body>
+      <body>{children}</body>
     </html>
   );
 }
