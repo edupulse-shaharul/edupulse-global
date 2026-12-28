@@ -14,10 +14,6 @@ body{background:var(--bg);color:var(--text);padding-bottom:60px}
 .brand-logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--dark),var(--emerald));color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
 .trial-pill{background:var(--emerald);color:#fff;padding:5px 12px;border-radius:20px;font-size:.75rem;font-weight:600}
 .nav-btn{background:#f9fafb;border:1px solid var(--border);padding:6px 11px;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer}
-.sub-nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;overflow-x:auto}
-.sub-nav-inner{max-width:1180px;margin:0 auto;display:flex;gap:16px}
-.tab-item{padding:11px 4px;font-size:.83rem;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
-.tab-item.active{color:var(--emerald);border-bottom-color:var(--emerald)}
 .container{max-width:1180px;margin:20px auto;padding:0 16px}
 .sec-block{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:22px}
 .sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px}
@@ -43,191 +39,228 @@ body{background:var(--bg);color:var(--text);padding-bottom:60px}
 </head>
 <body oncontextmenu="return false;">
 <div class="watermark" id="userWatermark">Protected: Shaharul Labs • User Mode</div>
-<nav class="navbar"><div class="nav-inner"><div class="brand-box"><div class="brand-logo">EG</div><div><h1 style="font-size:1.1rem;">EduPulse Global — Shaharul Academy & Welfare Hub</h1><span style="font-size:.76rem;color:#6b7280;">Shaharul Labs & Golam Rabbani Foundation • shaharullabs.com</span></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><span class="trial-pill" id="trialStatus">⏳ 30-Day Free Trial Active</span><button class="nav-btn" onclick="openTrialModal()">👤 Trial / Account</button><button class="nav-btn" onclick="openAdminModal()">🔐 Admin Panel</button></div></div></nav>
-<div class="sub-nav"><div class="sub-nav-inner"><div class="tab-item active" onclick="scrollSec('sec-folders',this)">📂 ১২টি একাডেমিক ও ভর্তি ফোল্ডার</div><div class="tab-item" onclick="scrollSec('sec-eng',this)">⚙️ ইঞ্জিনিয়ারিং জব (বাংলা & English)</div><div class="tab-item" onclick="scrollSec('sec-skills',this)">💻 কম্পিউটার ও ভাষা (Certificate)</div><div class="tab-item" onclick="scrollSec('sec-free',this)">📖 ধর্মগ্রন্থ ও সাহিত্য (Always Free)</div><div class="tab-item" onclick="scrollSec('sec-portals',this)">🌐 ২৫+ ভর্তি ও চাকরি পোর্টাল</div><div class="tab-item" onclick="scrollSec('sec-blood',this)">🩸 ব্লাড ব্যাংক ও MCQ</div><div class="tab-item" onclick="scrollSec('sec-foundation',this)">🏥 গোলাম রব্বানী ফাউন্ডেশন ও শ্রদ্ধাঞ্জলি</div></div></div>
+<nav class="navbar"><div class="nav-inner"><div class="brand-box"><div class="brand-logo">EG</div><div><h1 style="font-size:1.1rem;">EduPulse Global — Shaharul Academy & Welfare Hub</h1><span style="font-size:.76rem;color:#6b7280;">Shaharul Labs & Golam Rabbani Foundation • edupulse.shaharullabs.com</span></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><span class="trial-pill" id="trialStatus">⏳ 30-Day Free Trial Active</span><button class="nav-btn" onclick="openTrial()">👤 Trial / Account</button><button class="nav-btn" onclick="openAdmin()">🔐 Admin Panel</button></div></div></nav>
+
 <div class="container">
-<div class="sec-block"><input type="text" id="searchBox" class="form-in" onkeyup="searchFolders()" placeholder="🔍 ১২টি ফোল্ডার, পলিটেকনিক, মেডিকেল, নার্সিং, BUET, DUET, NU, ডিপ্লোমা ৪১ ডিপার্টমেন্ট, আইন বা বিসিএস খুঁজুন..."></div>
+<div class="sec-block"><input type="text" id="searchBox" class="form-in" onkeyup="filterCards()" placeholder="🔍 ১২টি ফোল্ডার, পলিটেকনিক, মেডিকেল, নার্সিং, BUET, DUET, NU, ডিপ্লোমা ৪১ ডিপার্টমেন্ট, আইন বা বিসিএস খুঁজুন..."></div>
 
-<div class="sec-block" id="sec-folders">
-<div class="sec-head"><h2>📂 ১. সকল শিক্ষা, ভর্তি ও ক্যারিয়ার ফোল্ডারসমূহ (১২টি আলাদা সেকশন)</h2><span style="font-size:.8rem;color:#b45309;font-weight:700;">১ মাস ফ্রি ট্রায়াল • পরবর্তীতে মাসিক ফি: <span id="feeDisplay">৫০</span>৳</span></div>
-<div class="grid-4" id="foldersGrid"></div>
+<div class="sec-block">
+<div class="sec-head"><h2>📂 ১. সকল শিক্ষা, ভর্তি ও ক্যারিয়ার ফোল্ডারসমূহ (১২টি আলাদা সেকশন)</h2><span style="font-size:.8rem;color:#b45309;font-weight:700;">১ মাস ফ্রি ট্রায়াল • পরবর্তীতে মাসিক ফি: <span id="feeShow">৫০</span>৳</span></div>
+<div class="grid-4" id="foldersGrid">
+<div class="p-card" style="--c:#10b981;"><div><span class="tag-small">FOLDER 01 • NCTB</span><h3>📁 School Zone (Class 1–10)</h3><p>NCTB বাংলা ও English Version বই, বিজ্ঞান-মানবিক-ব্যবসায় বিভাগ ও অধ্যায়ভিত্তিক ক্লাস।</p></div><button class="btn" onclick="openCourse('School Class 1 to 10 NCTB','http://nctb.gov.bd')">📂 অধ্যায় ও ক্লাস খুলুন →</button></div>
+<div class="p-card" style="--c:#059669;"><div><span class="tag-small">FOLDER 02 • BMEB & IAU</span><h3>📁 Madrasah Zone (ইবতেদায়ী–কামিল)</h3><p>মাদ্রাসা বোর্ড ও ইসলামি আরবি বিশ্ববিদ্যালয়ের বই, কুরআন-হাদিস ও সাধারণ বিষয়।</p></div><button class="btn" onclick="openCourse('Dakhil Alim Madrasah Class','http://bmeb.gov.bd')">📂 অধ্যায় ও ক্লাস খুলুন →</button></div>
+<div class="p-card" style="--c:#2563eb;"><div><span class="tag-small">FOLDER 03 • HSC</span><h3>📁 College / HSC Zone (11–12)</h3><p>বিজ্ঞান, মানবিক ও ব্যবসায় শিক্ষা বিভাগের ১ম-২য় পত্র ও অধ্যায়ভিত্তিক ক্লাস।</p></div><button class="btn btn-blue" onclick="openCourse('HSC Science Commerce Arts','https://educationbd.org')">📂 অধ্যায় ও ক্লাস খুলুন →</button></div>
+<div class="p-card" style="--c:#d97706;"><div><span class="tag-small">FOLDER 04 • BTEB</span><h3>📁 Vocational Zone (৩২ ট্রেড)</h3><p>SSC, Dakhil ও HSC ভোকেশনাল সাধারণ বিষয় ও ৩২টি কারিগরি ট্রেডের ক্লাস।</p></div><button class="btn btn-gold" onclick="openCourse('SSC Vocational Trade Class','http://bteb.gov.bd')">📂 অধ্যায় ও ক্লাস খুলুন →</button></div>
+<div class="p-card" style="--c:#1d4ed8;"><div><span class="tag-small">FOLDER 05 • BTEB 2022</span><h3>📁 Diploma Engineering (৪১ ডিপার্টমেন্ট)</h3><p>প্রবিধান-২০২২ বই (বাংলা/English), অধ্যায়ভিত্তিক ক্লাস ও ১০ম গ্রেড (SAE) জব।</p></div><button class="btn btn-blue" onclick="openCourse('Diploma Engineering BTEB 2022','https://btebresultszone.com')">📂 অধ্যায় ও ক্লাস খুলুন →</button></div>
+<div class="p-card" style="--c:#7c3aed;"><div><span class="tag-small">FOLDER 06 • BUET/DUET</span><h3>📁 B.Sc. Engineering Zone</h3><p>BUET, DUET, RUET, KUET, CUET সিলেবাস, টেক্সটবুক ও ৯ম গ্রেড জব।</p></div><button class="btn" style="background:#7c3aed;" onclick="openCourse('BSc Engineering BUET DUET','https://duet.ac.bd')">📂 অধ্যায় ও ক্লাস খুলুন →</button></div>
+<div class="p-card" style="--c:#e11d48;"><div><span class="tag-small">FOLDER 07 • BMDC</span><h3>📁 Medical Zone (MBBS & BDS)</h3><p>BMDC কারিকুলাম অনুযায়ী Phase I–IV প্রফেশনাল সিলেবাস ও ক্লিনিক্যাল লেকচার।</p></div><button class="btn btn-red" onclick="openCourse('MBBS Anatomy Physiology','http://dgme.gov.bd')">📂 অধ্যায় ও ক্লাস খুলুন →</button></div>
+<div class="p-card" style="--c:#db2777;"><div><span class="tag-small">FOLDER 08 • BNMC</span><h3>📁 Nursing Zone (Diploma & B.Sc.)</h3><p>BNMC কারিকুলাম অনুযায়ী সকল বর্ষের ক্লাস ও সিনিয়র স্টাফ নার্স জব।</p></div><button class="btn" style="background:#db2777;" onclick="openCourse('Diploma BSc Nursing BNMC','http://bnmc.gov.bd')">📂 অধ্যায় ও ক্লাস খুলুন →</button></div>
+<div class="p-card" style="--c:#4f46e5;"><div><span class="tag-small">FOLDER 09 • JUDICIARY</span><h3>📁 Law & Judiciary (LL.B. & Bar)</h3><p>LL.B., LL.M., বাংলাদেশ বার কাউন্সিল ও সহকারী জজ (BJS) ক্লাস।</p></div><button class="btn btn-blue" onclick="openCourse('Bangladesh Bar Council Law','https://nu.ac.bd')">📂 অধ্যায় ও ক্লাস খুলুন →</button></div>
+<div class="p-card" style="--c:#0284c7;"><div><span class="tag-small">FOLDER 10 • NU & UNI</span><h3>📁 Honours & Masters (৩২+ বিভাগ)</h3><p>জাতীয় বিশ্ববিদ্যালয় ও পাবলিক বিশ্ববিদ্যালয়ের ১ম-৪র্থ বর্ষ ও মাস্টার্সের ক্লাস।</p></div><button class="btn btn-blue" onclick="openCourse('National University Honours','https://nu.ac.bd')">📂 অধ্যায় ও ক্লাস খুলুন →</button></div>
+<div class="p-card" style="--c:#ea580c;"><div><span class="tag-small">FOLDER 11 • ALL ENTRANCE</span><h3>📁 All Admission (Polytechnic–BUET–DUET)</h3><p>পলিটেকনিক, মেডিকেল, নার্সিং, NU, BUET, DUET ও GST ভর্তি ক্লাস ও MCQ।</p></div><button class="btn btn-gold" onclick="openCourse('Polytechnic Medical Nursing BUET DUET Admission','https://gstadmission.ac.bd')">📂 অধ্যায় ও ক্লাস খুলুন →</button></div>
+<div class="p-card" style="--c:#0f172a;"><div><span class="tag-small">FOLDER 12 • BPSC & GOVT</span><h3>📁 All Job Preparation (BCS–Ministry)</h3><p>BCS, Bank, প্রাইমারি শিক্ষক, NTRCA, SAE, AE ও সকল মন্ত্রণালয় জব ক্লাস।</p></div><button class="btn btn-dark" onclick="openCourse('BCS Bank Primary Ministry Job','http://bpsc.gov.bd')">📂 অধ্যায় ও ক্লাস খুলুন →</button></div>
 </div>
-
-<div class="sec-block" id="sec-eng">
+</div>
+<div class="sec-block">
 <div class="sec-head"><h2>⚙️ ২. ইঞ্জিনিয়ারিং জব সল্যুশন (অধ্যায়ভিত্তিক বাংলা ও English Version)</h2></div>
 <div class="grid-3">
-<div class="p-card" style="--c:#059669;"><div><span class="tag-small">DIPLOMA (10TH GRADE SAE)</span><h3>ডিপ্লোমা ইঞ্জিনিয়ারিং জব (৪১ ডিপার্টমেন্ট)</h3><p>BUET ও BPSC প্যাটার্নে অধ্যায়ভিত্তিক বাংলা ও English সমাধান ও ক্লাস।</p></div><button class="btn" onclick="openFolderModal('diploma')">📂 অধ্যায় ও ক্লাস খুলুন</button></div>
-<div class="p-card" style="--c:#7c3aed;"><div><span class="tag-small">B.SC. (9TH GRADE AE)</span><h3>বিএসসি ইঞ্জিনিয়ারিং জব (BUET & BPSC)</h3><p>Theraja, Khurmi, Sadiku, Hibbeler ও Cengel-এর অধ্যায়ভিত্তিক সমাধান।</p></div><button class="btn btn-blue" onclick="openFolderModal('bsc')">📂 অধ্যায় ও ক্লাস খুলুন</button></div>
-<div class="p-card" style="--c:#0f172a;"><div><span class="tag-small">NON-DEPARTMENT (40-60%)</span><h3>নন-ডিপার্টমেন্ট মাস্টার গাইড</h3><p>বাংলা, English Grammar/Translation, গণিত ও Power Sector GK।</p></div><button class="btn btn-dark" onclick="openFolderModal('jobs')">📂 অধ্যায় ও ক্লাস খুলুন</button></div>
+<div class="p-card" style="--c:#059669;"><div><span class="tag-small">DIPLOMA (10TH GRADE SAE)</span><h3>ডিপ্লোমা ইঞ্জিনিয়ারিং জব (৪১ ডিপার্টমেন্ট)</h3><p>BUET ও BPSC প্যাটার্নে অধ্যায়ভিত্তিক বাংলা ও English সমাধান ও ক্লাস।</p></div><button class="btn" onclick="openCourse('Diploma Engineering SAE Job 41 Dept','https://btebresultszone.com')">📂 অধ্যায় ও ক্লাস খুলুন</button></div>
+<div class="p-card" style="--c:#7c3aed;"><div><span class="tag-small">B.SC. (9TH GRADE AE)</span><h3>বিএসসি ইঞ্জিনিয়ারিং জব (BUET & BPSC)</h3><p>Theraja, Khurmi, Sadiku, Hibbeler ও Cengel-এর অধ্যায়ভিত্তিক সমাধান।</p></div><button class="btn btn-blue" onclick="openCourse('BSc Engineering BUET BPSC Job Solution','https://duet.ac.bd')">📂 অধ্যায় ও ক্লাস খুলুন</button></div>
+<div class="p-card" style="--c:#0f172a;"><div><span class="tag-small">NON-DEPARTMENT (40-60%)</span><h3>নন-ডিপার্টমেন্ট মাস্টার গাইড</h3><p>বাংলা, English Grammar/Translation, গণিত ও Power Sector GK।</p></div><button class="btn btn-dark" onclick="openCourse('BPSC BUET Non Department Job Preparation','http://bpsc.gov.bd')">📂 অধ্যায় ও ক্লাস খুলুন</button></div>
 </div>
 </div>
 
-<div class="sec-block" id="sec-skills">
+<div class="sec-block">
 <div class="sec-head"><h2>💻 ৩. কম্পিউটার ও বিদেশি ভাষা শিক্ষা (+ Auto Certificate)</h2></div>
 <div class="grid-2">
-<div class="p-card" style="--c:#2563eb;"><div><span class="tag-small">IT SKILL + CERTIFICATE</span><h3>💻 কম্পিউটার কোর্স (MS Office, Graphic, Web, AutoCAD)</h3><p>অধ্যায়ভিত্তিক ক্লাস শেষে অনলাইন পরীক্ষা দিয়ে অটো সার্টিফিকেট নিন।</p></div><button class="btn btn-blue" onclick="openCertModal('computer')">🎓 ক্লাস ও Auto Certificate</button></div>
-<div class="p-card" style="--c:#7c3aed;"><div><span class="tag-small">LANGUAGE + CERTIFICATE</span><h3>🌍 বিদেশি ভাষা (English, Korean, Japanese, Chinese, Arabic)</h3><p>বাংলা উচ্চারণ ও অর্থসহ ক্লাস এবং মূল্যায়ন পরীক্ষা শেষে সার্টিফিকেট।</p></div><button class="btn" style="background:#7c3aed;" onclick="openCertModal('language')">🌍 ভাষা ক্লাস ও Certificate</button></div>
+<div class="p-card" style="--c:#2563eb;"><div><span class="tag-small">IT SKILL + CERTIFICATE</span><h3>💻 কম্পিউটার কোর্স (MS Office, Graphic, Web, AutoCAD)</h3><p>অধ্যায়ভিত্তিক ক্লাস শেষে অনলাইন পরীক্ষা দিয়ে অটো সার্টিফিকেট নিন।</p></div><button class="btn btn-blue" onclick="openCert('কম্পিউটার কোর্স (MS Office, Graphic, Web, AutoCAD)')">🎓 ক্লাস ও Auto Certificate</button></div>
+<div class="p-card" style="--c:#7c3aed;"><div><span class="tag-small">LANGUAGE + CERTIFICATE</span><h3>🌍 বিদেশি ভাষা (English, Korean, Japanese, Chinese, Arabic)</h3><p>বাংলা উচ্চারণ ও অর্থসহ ক্লাস এবং মূল্যায়ন পরীক্ষা শেষে সার্টিফিকেট।</p></div><button class="btn" style="background:#7c3aed;" onclick="openCert('বিদেশি ভাষা (Korean, Japanese, English, Arabic)')">🌍 ভাষা ক্লাস ও Certificate</button></div>
 </div>
 </div>
 
-<div class="sec-block" id="sec-free">
+<div class="sec-block">
 <div class="sec-head"><h2>📖 ৪. পবিত্র ধর্মগ্রন্থ আর্কাইভ ও সাহিত্য সমাহার (সবার জন্য আজীবন উন্মুক্ত ও ফ্রি)</h2></div>
 <div class="grid-3">
-<div class="p-card" style="--c:#059669;"><div><span class="tag-small">ALWAYS FREE</span><h3>🕌 আল-কুরআন (বাংলা উচ্চারণ ও অর্থসহ) ও সহিহ হাদিস</h3><p>সবার জন্য উন্মুক্ত আরবি, বাংলা উচ্চারণ ও অর্থসহ কুরআন ও হাদিস গ্রন্থ।</p></div><div style="display:flex;gap:6px;"><a href="https://quran.com" target="_blank" class="btn">📖 কুরআন</a><a href="https://hadithbd.com" target="_blank" class="btn btn-blue">📚 হাদিস</a></div></div>
-<div class="p-card" style="--c:#d97706;"><div><span class="tag-small">ALWAYS FREE</span><h3>🕉️ গীতা, ত্রিপিটক ও পবিত্র বাইবেল (বাংলা অর্থসহ)</h3><p>হিন্দু, বৌদ্ধ ও খ্রিষ্টান ধর্মগ্রন্থসমূহের বাংলা অনুবাদ ও অর্থসহ পাঠ।</p></div><a href="https://google.com" target="_blank" class="btn btn-gold">📖 ধর্মগ্রন্থ পড়ুন</a></div>
+<div class="p-card" style="--c:#059669;"><div><span class="tag-small">ALWAYS FREE</span><h3>🕌 আল-কুরআন (বাংলা উচ্চারণ ও অর্থসহ) ও সহিহ হাদিস</h3><p>আরবি, বাংলা শুদ্ধ উচ্চারণ (Transliteration) ও বাংলা অর্থসহ কুরআন এবং সহিহ হাদিস গ্রন্থ।</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><a href="https://quran.com" target="_blank" class="btn">📖 কুরআন (উচ্চারণ ও অর্থসহ)</a><a href="https://hadithbd.com" target="_blank" class="btn btn-blue">📚 সহিহ হাদিস</a></div></div>
+<div class="p-card" style="--c:#d97706;"><div><span class="tag-small">ALWAYS FREE</span><h3>🕉️ গীতা, ত্রিপিটক ও পবিত্র বাইবেল (বাংলা অর্থসহ)</h3><p>হিন্দু, বৌদ্ধ ও খ্রিষ্টান ধর্মগ্রন্থসমূহের সরাসরি বাংলা অনুবাদ ও অর্থসহ পাঠ।</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><a href="https://holy-bhagavad-gita.org" target="_blank" class="btn btn-gold">📖 গীতা বাংলা</a><a href="https://tipitaka.org" target="_blank" class="btn btn-dark">📖 ত্রিপিটক</a><a href="https://bible.com" target="_blank" class="btn btn-blue">📖 বাইবেল বাংলা</a></div></div>
 <div class="p-card" style="--c:#db2777;"><div><span class="tag-small">ALWAYS FREE</span><h3>✍️ সাহিত্য সমাহার (গল্প, উপন্যাস ও কবিতা)</h3><p>রবীন্দ্রনাথ, কাজী নজরুল, হুমায়ূন আহমেদ ও শরৎচন্দ্রের কালজয়ী সাহিত্য।</p></div><a href="https://ebanglalibrary.com" target="_blank" class="btn" style="background:#db2777;">📚 সাহিত্য কর্নার</a></div>
 </div>
 </div>
 
-<div class="sec-block" id="sec-portals">
+<div class="sec-block">
 <div class="sec-head"><h2>🌐 ৫. ২৫+ সরকারি-বেসরকারি চাকরি, সকল ভর্তি ও আন্তর্জাতিক স্কলারশিপ পোর্টাল</h2></div>
 <div class="grid-3">
-<div class="p-card" style="--c:#059669;"><div><span class="tag-small">ALL ADMISSION PORTALS</span><h3>🎓 পলিটেকনিক, মেডিকেল, নার্সিং, NU, BUET ও DUET ভর্তি</h3><p>সকল বিশ্ববিদ্যালয়, ইঞ্জিনিয়ারিং, মেডিকেল, নার্সিং ও পলিটেকনিক ভর্তির অফিশিয়াল পোর্টাল।</p></div><div style="display:flex;gap:5px;flex-wrap:wrap;"><a href="http://btebadmission.gov.bd" target="_blank" class="btn">BTEB ভর্তি</a><a href="https://gstadmission.ac.bd" target="_blank" class="btn btn-blue">GST ও ভার্সিটি</a><button class="btn btn-dark" onclick="openFolderModal('admission')">📖 ভর্তি ক্লাস ও MCQ</button></div></div>
-<div class="p-card" style="--c:#2563eb;"><div><span class="tag-small">ALL JOBS PORTALS</span><h3>💼 All Jobs Teletalk, BPSC, Bdjobs ও LinkedIn</h3><p>সরকারি ও বেসরকারি চাকরির আবেদন ও সার্কুলার দেখার সরাসরি পোর্টাল।</p></div><div style="display:flex;gap:5px;flex-wrap:wrap;"><a href="http://teletalk.com.bd" target="_blank" class="btn">Teletalk Jobs</a><a href="https://bdjobs.com" target="_blank" class="btn btn-blue">Bdjobs</a><a href="https://linkedin.com" target="_blank" class="btn btn-dark">LinkedIn</a></div></div>
-<div class="p-card" style="--c:#d97706;"><div><span class="tag-small">INTERNATIONAL SCHOLARSHIPS</span><h3>🌍 Commonwealth, Chevening, Fulbright, DAAD ও MEXT</h3><p>বিদেশে উচ্চশিক্ষার পূর্ণাঙ্গ সরকারি স্কলারশিপ পোর্টালসমূহ।</p></div><a href="https://google.com" target="_blank" class="btn btn-gold">🌍 স্কলারশিপ পোর্টাল</a></div>
+<div class="p-card" style="--c:#059669;"><div><span class="tag-small">ALL ADMISSION PORTALS</span><h3>🎓 পলিটেকনিক, মেডিকেল, নার্সিং, NU, BUET ও DUET ভর্তি</h3><p>সকল বিশ্ববিদ্যালয়, ইঞ্জিনিয়ারিং, মেডিকেল, নার্সিং ও পলিটেকনিক ভর্তির অফিশিয়াল পোর্টাল।</p></div><div style="display:flex;gap:5px;flex-wrap:wrap;"><a href="http://btebadmission.gov.bd" target="_blank" class="btn">BTEB ভর্তি</a><a href="https://gstadmission.ac.bd" target="_blank" class="btn btn-blue">GST ও ভার্সিটি</a><button class="btn btn-dark" onclick="openCourse('Polytechnic Medical Nursing BUET DUET Admission MCQ','https://gstadmission.ac.bd')">📖 ভর্তি ক্লাস ও MCQ</button></div></div>
+<div class="p-card" style="--c:#2563eb;"><div><span class="tag-small">DIRECT JOB CIRCULARS & APPLY</span><h3>💼 All Jobs Teletalk (সরাসরি সার্কুলার ও আবেদন), Bdjobs ও LinkedIn</h3><p>সরাসরি সরকারি চাকরির সার্কুলার দেখুন ও অনলাইনে আবেদন করুন।</p></div><div style="display:flex;gap:5px;flex-wrap:wrap;"><a href="http://teletalk.com.bd" target="_blank" class="btn">All Jobs Teletalk</a><a href="https://bdjobs.com" target="_blank" class="btn btn-blue">Bdjobs</a><a href="https://linkedin.com" target="_blank" class="btn btn-dark">LinkedIn</a></div></div>
+<div class="p-card" style="--c:#d97706;"><div><span class="tag-small">INTERNATIONAL SCHOLARSHIPS</span><h3>🌍 Commonwealth, Chevening, Fulbright, DAAD ও MEXT</h3><p>বিদেশে উচ্চশিক্ষার পূর্ণাঙ্গ সরকারি স্কলারশিপ অফিশিয়াল পোর্টাল।</p></div><div style="display:flex;gap:5px;flex-wrap:wrap;"><a href="https://fcdo.gov.uk" target="_blank" class="btn btn-gold">Commonwealth</a><a href="https://chevening.org" target="_blank" class="btn btn-dark">Chevening</a></div></div>
 </div>
 </div>
-<div class="sec-block" id="sec-blood">
+
+<div class="sec-block">
 <div class="sec-head"><h2>🩸 ৬. ব্লাড ব্যাংক (রক্তদাতা ও রক্তগ্রহীতা), Live MCQ ও উন্মুক্ত ইউজার চ্যাট</h2></div>
 <div class="grid-2">
-<div class="p-card" style="--c:#dc2626;"><div><span class="tag-small">BLOOD BANK DIRECT CONNECT</span><h3>🩸 ব্লাড ব্যাংক — রক্তদাতা ও রক্তগ্রহীতার তালিকা</h3><div id="liveBloodList" style="font-size:.82rem;margin-bottom:10px;"><p><strong>[রক্তদাতা] Engr. Shaharul</strong> — গ্রুপ: <span style="color:red;font-weight:700;">O+</span> | সাভার, ঢাকা</p></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><a href="tel:01568092511" class="btn">📞 Call</a><a href="https://wa.me" target="_blank" class="btn btn-blue">💬 WhatsApp</a><button class="btn" onclick="openBloodModal('রক্তদাতা')">🩸 রক্তদাতা নিবন্ধন</button><button class="btn btn-red" onclick="openBloodModal('রক্তগ্রহীতা')">🆘 রক্তগ্রহীতার আবেদন</button></div></div>
-<div class="p-card" style="--c:#1f2937;"><div><span class="tag-small">EXAM & COMMUNITY</span><h3>📝 Live MCQ (-০.২৫ নেগেটিভ মার্কিং) ও উন্মুক্ত চ্যাট</h3><p>ভর্তি ও চাকরির প্রস্তুতির জন্য লাইভ মডেল টেস্ট দিন এবং আলোচনা ফোরামে যুক্ত হোন।</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-dark" onclick="openMcqModal()">📝 Live MCQ পরীক্ষা</button><button class="btn btn-blue" onclick="openChatModal()">💬 উন্মুক্ত ইউজার চ্যাট</button></div></div>
+<div class="p-card" style="--c:#dc2626;"><div><span class="tag-small">BLOOD BANK DIRECT CONNECT</span><h3>🩸 ব্লাড ব্যাংক — রক্তদাতা ও রক্তগ্রহীতার তালিকা</h3><div id="liveBloodList" style="font-size:.82rem;margin-bottom:10px;"><p><strong>[রক্তদাতা] Engr. Shaharul</strong> — গ্রুপ: <span style="color:red;font-weight:700;">O+</span> | সাভার, ঢাকা</p></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><a href="tel:01568092511" class="btn">📞 Call</a><a href="https://wa.me" target="_blank" class="btn btn-blue">💬 WhatsApp</a><button class="btn" onclick="openBlood('রক্তদাতা')">🩸 রক্তদাতা নিবন্ধন</button><button class="btn btn-red" onclick="openBlood('রক্তগ্রহীতা')">🆘 রক্তগ্রহীতার আবেদন</button></div></div>
+<div class="p-card" style="--c:#1f2937;"><div><span class="tag-small">EXAM & COMMUNITY</span><h3>📝 Live MCQ (-০.২৫ নেগেটিভ মার্কিং) ও উন্মুক্ত চ্যাট</h3><p>ভর্তি ও চাকরির প্রস্তুতির জন্য লাইভ মডেল টেস্ট দিন এবং আলোচনা ফোরামে যুক্ত হোন।</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-dark" onclick="openMcq()">📝 Live MCQ পরীক্ষা</button><button class="btn btn-blue" onclick="openChat()">💬 উন্মুক্ত ইউজার চ্যাট</button></div></div>
 </div>
 </div>
 
-<div class="sec-block" id="sec-foundation" style="border-top:5px solid #059669;background:linear-gradient(to bottom,#ffffff,#ecfdf5);">
-<div class="sec-head"><h2>🏥 ৭. গোলাম রব্বানী ফাউন্ডেশন (Golam Rabbani Foundation) — অনুদান ও মানবিক সেবা</h2><span style="background:#d1fae5;color:#065f46;padding:4px 10px;border-radius:20px;font-size:.75rem;font-weight:700;">তহবিল সংগ্রহ: <span id="fundDisplay">62% Funded</span></span></div>
-
+<div class="sec-block" style="border-top:5px solid #059669;background:linear-gradient(to bottom,#ffffff,#ecfdf5);">
+<div class="sec-head"><h2>🏥 ৭. গোলাম রব্বানী ফাউন্ডেশন (Golam Rabbani Foundation) — অনুদান ও মানবিক সেবা</h2><span style="background:#d1fae5;color:#065f46;padding:4px 10px;border-radius:20px;font-size:.75rem;font-weight:700;">তহবিল সংগ্রহ: <span id="fundShow">62% Funded</span></span></div>
 <div class="grid-2" style="margin-bottom:20px;">
-<div class="p-card" style="--c:#d97706;background:#fff;"><div><span class="tag-small">DONATION FOR HUMANITY</span><h3>🤝 দাতাদের অনুদান প্রদান (Donation Form)</h3><p>অসহায় রোগীদের জরুরি অ্যাম্বুলেন্স সেবা ও দরিদ্র মেধাবী শিক্ষার্থীদের বৃত্তি তহবিলে অনুদান দিন।</p><p style="font-size:.8rem;background:#fef3c7;padding:7px;border-radius:6px;color:#92400e;"><strong>অফিশিয়াল মাধ্যম:</strong> <span id="payDisplay">bKash: 01568092511 (Personal) | Nagad & Midland Bank</span></p></div><button class="btn btn-gold" onclick="openDonateModal()">💳 ফাউন্ডেশনে অনুদান পাঠান →</button></div>
-
-<div class="p-card" style="--c:#059669;background:#fff;"><div><span class="tag-small">AMBULANCE & SCHOLARSHIP</span><h3>🚑 জরুরি অ্যাম্বুলেন্স ও মেধাবৃত্তির আবেদন ফর্ম</h3><p>নাম, ঠিকানা, সমস্যার বিবরণ এবং প্রমাণসহ ডকুমেন্ট (প্রেসক্রিপশন/মার্কশিট/NID) জমা দিয়ে আবেদন করুন।</p></div><button class="btn" onclick="openWelfareModal()">📋 পূর্ণাঙ্গ আবেদন ফর্ম খুলুন →</button></div>
+<div class="p-card" style="--c:#d97706;background:#fff;"><div><span class="tag-small">DONATION FOR HUMANITY</span><h3>🤝 দাতাদের অনুদান প্রদান (Donation Form)</h3><p>অসহায় রোগীদের জরুরি অ্যাম্বুলেন্স সেবা ও দরিদ্র মেধাবী শিক্ষার্থীদের বৃত্তি তহবিলে অনুদান দিন।</p><p style="font-size:.8rem;background:#fef3c7;padding:7px;border-radius:6px;color:#92400e;"><strong>অফিশিয়াল মাধ্যম:</strong> <span id="payShow">bKash: 01568092511 (Personal) | Nagad & Midland Bank</span></p></div><button class="btn btn-gold" onclick="openDonate()">💳 ফাউন্ডেশনে অনুদান পাঠান →</button></div>
+<div class="p-card" style="--c:#059669;background:#fff;"><div><span class="tag-small">AMBULANCE & SCHOLARSHIP</span><h3>🚑 জরুরি অ্যাম্বুলেন্স ও মেধাবৃত্তির আবেদন ফর্ম</h3><p>নাম, ঠিকানা, সমস্যার বিবরণ এবং প্রমাণসহ ডকুমেন্ট (প্রেসক্রিপশন/মার্কশিট/NID) জমা দিয়ে আবেদন করুন।</p></div><button class="btn" onclick="openWelfare()">📋 পূর্ণাঙ্গ আবেদন ফর্ম খুলুন →</button></div>
 </div>
-
 <div style="text-align:center;padding-top:16px;border-top:1px solid #a7f3d0;">
 <div style="display:flex;justify-content:center;gap:40px;flex-wrap:wrap;margin-bottom:14px;">
 <div><img id="shaharulImg" class="photo-frame" src="https://flaticon.com" alt="Engr. Md. Shaharul Islam"><strong>Engineer Md. Shaharul Islam</strong><small style="display:block;color:#059669;">উদ্ভাবক ও প্রতিষ্ঠাতা</small></div>
 <div><img id="rabbaniImg" class="photo-frame" style="border-color:#d97706;" src="https://flaticon.com" alt="Late Golam Rabbani"><strong>Late Golam Rabbani</strong><small style="display:block;color:#b45309;">প্রিয় প্রয়াত ভাই (স্মৃতির প্রতি উৎসর্গীকৃত)</small></div>
 </div>
 <h2 style="color:#064e3b;margin:6px 0;">প্রিয় প্রয়াত ভাই গোলাম রব্বানীর পবিত্র স্মৃতির প্রতি উৎসর্গীকৃত</h2>
-<p style="font-size:.84rem;color:#374151;max-width:850px;margin:0 auto;line-height:1.6;">এই প্ল্যাটফর্মটি আমার প্রিয় প্রয়াত ভাই <strong>গোলাম রব্বানী</strong>-এর স্মৃতির প্রতি উৎসর্গ করা হলো, যিনি অসুস্থ অবস্থায় অ্যাম্বুলেন্সের অভাবে চিকিৎসা কেন্দ্রে নেওয়ার পথে ইন্তেকাল করেন। পিতা: <strong>মোঃ কাশেম আলী</strong>, মাতা: <strong>মোছাঃ সুলতানা রাজিয়া চৌধুরী</strong>, বড় ভাই: <strong>মোঃ সুলতানুল আরেফিন</strong>, ছোট ভাই: <strong>মাহফুজার রহমান</strong> এবং ছোট বোন: <strong>মোছাঃ ফাতেমাতুজ্জোহরা</strong> সহ পরিবারের সবার দোয়া ও অনুপ্রেরণায় মানুষের সেবায় এটি নিবেদিত।</p>
+<p style="font-size:13px;color:#374151;max-width:850px;margin:0 auto;line-height:1.6;">এই প্ল্যাটফর্মটি আমার প্রিয় প্রয়াত ভাই <strong>গোলাম রব্বানী</strong>-এর স্মৃতির প্রতি উৎসর্গ করা হলো, যিনি অসুস্থ অবস্থায় অ্যাম্বুলেন্সের অভাবে চিকিৎসা কেন্দ্রে নেওয়ার পথে ইন্তেকাল করেন। পিতা: <strong>মোঃ কাশেম আলী</strong>, মাতা: <strong>মোছাঃ সুলতানা রাজিয়া চৌধুরী</strong>, বড় ভাই: <strong>মোঃ সুলতানুল আরেফিন</strong>, ছোট ভাই: <strong>মাহফুজার রহমান</strong> এবং ছোট বোন: <strong>মোছাঃ ফাতেমাতুজ্জোহরা</strong> সহ পরিবারের সবার দোয়া ও অনুপ্রেরণায় মানুষের সেবায় এটি নিবেদিত।</p>
 </div>
 </div>
 </div>
 <div id="mainModal" class="modal hidden"><div class="modal-content"><button class="close-x" onclick="closeModal()">✕</button><div id="modalBody"></div></div></div>
+
 <script>
-    out.innerHTML = '<div style="border:6px double #059669;padding:18px;text-align:center;background:#ecfdf5;margin-top:10px;"><h3>CERTIFICATE OF COMPLETION</h3><p>Awarded to <strong>' + n + '</strong> for completing <strong>' + s.value + '</strong></p><small>Verified by Engr. Md. Shaharul Islam • Shaharul Labs</small><br><button class="btn btn-gold" style="margin-top:8px;" onclick="window.print()">🖨️ Print / Save PDF</button></div>';
-  };
-  w.append(i, s, b, out); body.appendChild(w);
-  document.getElementById('mainModal').classList.remove('hidden');
-}
-
-function openBloodModal(role) {
-  const body = document.getElementById('modalBody');
-  body.innerHTML = '<h2>🩸 ' + role + ' নিবন্ধন ও তথ্য ফর্ম</h2>';
-  const i1 = document.createElement('input'); i1.className = 'form-in'; i1.placeholder = role + 'র পূর্ণ নাম';
-  const i2 = document.createElement('input'); i2.className = 'form-in'; i2.placeholder = 'রক্তের গ্রুপ (যেমন: O+, A+, B+, AB+, O-)';
-  const i3 = document.createElement('input'); i3.className = 'form-in'; i3.placeholder = 'জেলা, এলাকা ও হাসপাতালের নাম';
-  const i4 = document.createElement('input'); i4.className = 'form-in'; i4.placeholder = 'মোবাইল নম্বর (Call / WhatsApp / IMO)';
-  const b = document.createElement('button'); b.className = 'btn btn-red'; b.textContent = role + ' তালিকায় যুক্ত করুন';
-  b.onclick = () => {
-    if(!i1.value || !i4.value) return alert('নাম ও মোবাইল নম্বর দিন!');
-    const p = document.createElement('p'); p.style.marginTop = '4px';
-    p.innerHTML = '<strong>[' + role + '] ' + i1.value + '</strong> — গ্রুপ: <span style="color:red;font-weight:700;">' + i2.value + '</span> | ' + i3.value + ' (📞 ' + i4.value + ')';
-    document.getElementById('liveBloodList').appendChild(p);
-    alert('✅ ' + role + ' হিসেবে সফলভাবে যুক্ত হয়েছে!'); closeModal();
-  };
-  body.append(i1, i2, i3, i4, b); document.getElementById('mainModal').classList.remove('hidden');
-}
-
-function openDonateModal() {
-  const body = document.getElementById('modalBody');
-  body.innerHTML = '<h2>🤝 গোলাম রব্বানী ফাউন্ডেশনে অনুদান (Donation Form)</h2><p style="font-size:.82rem;margin:6px 0 10px;color:#92400e;">অফিশিয়াল নম্বর: <strong>' + document.getElementById('payDisplay').textContent + '</strong></p>';
-  const i1 = document.createElement('input'); i1.className = 'form-in'; i1.placeholder = 'দাতার পূর্ণ নাম';
-  const i2 = document.createElement('input'); i2.className = 'form-in'; i2.placeholder = 'দাতার মোবাইল নম্বর বা ইমেইল';
-  const i3 = document.createElement('input'); i3.className = 'form-in'; i3.placeholder = 'অনুদানের পরিমাণ (টাকা)';
-  const s = document.createElement('select'); s.className = 'form-in';
-  ['bKash (01568092511)', 'Nagad', 'Midland Bank'].forEach(m => { const o = document.createElement('option'); o.textContent = m; s.appendChild(o); });
-  const i4 = document.createElement('input'); i4.className = 'form-in'; i4.placeholder = 'Transaction ID (ট্রানজেকশন আইডি)';
-  const b = document.createElement('button'); b.className = 'btn btn-gold'; b.textContent = 'অনুদান তথ্য জমা দিন';
-  b.onclick = () => { alert('✅ জাযাকাল্লাহু খাইরান! আপনার অনুদানের তথ্য ফাউন্ডেশনে গৃহীত হয়েছে।'); closeModal(); };
-  body.append(i1, i2, i3, s, i4, b); document.getElementById('mainModal').classList.remove('hidden');
-}
-
-function openWelfareModal() {
-  const body = document.getElementById('modalBody');
-  body.innerHTML = '<h2>📋 জরুরি অ্যাম্বুলেন্স ও মেধাবৃত্তির পূর্ণাঙ্গ আবেদন ফর্ম</h2>';
-  const s = document.createElement('select'); s.className = 'form-in';
-  ['🚑 জরুরি অ্যাম্বুলেন্স সেবা আবেদন', '🎓 মেধাবৃত্তি (Merit Scholarship) আবেদন'].forEach(v => { const o = document.createElement('option'); o.textContent = v; s.appendChild(o); });
-  const i1 = document.createElement('input'); i1.className = 'form-in'; i1.placeholder = 'আবেদনকারীর পূর্ণ নাম';
-  const i2 = document.createElement('input'); i2.className = 'form-in'; i2.placeholder = 'পিতা / অভিভাবকের নাম';
-  const i3 = document.createElement('input'); i3.className = 'form-in'; i3.placeholder = 'মোবাইল নম্বর';
-  const i4 = document.createElement('input'); i4.className = 'form-in'; i4.placeholder = 'পূর্ণ ঠিকানা (জেলা, উপজেলা, গ্রাম/এলাকা)';
-  const t = document.createElement('textarea'); t.className = 'form-in'; t.rows = 3; t.placeholder = 'সমস্যার বিস্তারিত বিবরণ লিখুন (রোগীর অবস্থা বা শিক্ষাপ্রতিষ্ঠান ও আর্থিক অবস্থা)';
-  const lbl = document.createElement('label'); lbl.style.cssText = 'font-size:.8rem;font-weight:700;display:block;margin-bottom:4px;'; lbl.textContent = '📎 প্রমাণসহ ডকুমেন্ট সংযুক্ত করুন (প্রেসক্রিপশন / মার্কশিট / NID ছবি বা PDF):';
-  const f = document.createElement('input'); f.type = 'file'; f.className = 'form-in';
-  const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'প্রমাণসহ আবেদন জমা দিন';
-  b.onclick = () => { if(!i1.value || !i3.value) return alert('নাম ও মোবাইল নম্বর দিন!'); alert('✅ আপনার পূর্ণাঙ্গ আবেদন ও ডকুমেন্ট ফাউন্ডেশনে জমা হয়েছে!'); closeModal(); };
-  body.append(s, i1, i2, i3, i4, t, lbl, f, b); document.getElementById('mainModal').classList.remove('hidden');
-}
-
-function openMcqModal() {
-  const body = document.getElementById('modalBody');
-  body.innerHTML = '<h2>⏱️ Live MCQ (-০.২৫ নেগেটিভ মার্কিং)</h2><p style="margin:10px 0;"><strong>১. বাংলাদেশের সংবিধানের কত নং অনুচ্ছেদে চিন্তা ও বিবেকের স্বাধীনতা রয়েছে?</strong></p>';
-  const b1 = document.createElement('button'); b1.className = 'btn'; b1.textContent = 'অনুচ্ছেদ ৩৯'; b1.onclick = () => alert('✅ সঠিক! অনুচ্ছেদ ৩৯');
-  const b2 = document.createElement('button'); b2.className = 'btn btn-red'; b2.style.marginLeft = '6px'; b2.textContent = 'অনুচ্ছেদ ৩৬'; b2.onclick = () => alert('❌ ভুল! (-০.২৫)');
-  body.append(b1, b2); document.getElementById('mainModal').classList.remove('hidden');
-}
-
-function openChatModal() {
-  const body = document.getElementById('modalBody'); body.innerHTML = '<h2>💬 উন্মুক্ত ইউজার চ্যাট</h2><p style="margin:8px 0;"><strong>Admin:</strong> আসসালামু আলাইকুম! প্রশ্ন লিখুন।</p>';
-  const i = document.createElement('input'); i.className = 'form-in'; i.placeholder = 'বার্তা লিখুন...';
-  const b = document.createElement('button'); b.className = 'btn btn-blue'; b.textContent = 'পাঠান'; b.onclick = () => { alert('পাঠানো হয়েছে!'); i.value = ''; };
-  body.append(i, b); document.getElementById('mainModal').classList.remove('hidden');
-}
-
-function openTrialModal() {
-  const body = document.getElementById('modalBody'); body.innerHTML = '<h2>⏳ ৩০ দিন ফ্রি ট্রায়াল ও অটো সাবস্ক্রিপশন</h2><p style="margin:8px 0;">প্রথম ৩০ দিন সব কোর্স ফ্রি, এরপর মাসিক ফি প্রযোজ্য। (ধর্মগ্রন্থ ও সাহিত্য আজীবন ফ্রি)।</p>';
-  const b = document.createElement('button'); b.className = 'btn btn-gold'; b.textContent = 'ট্রায়াল শেষ ডেমো'; b.onclick = () => { document.getElementById('trialStatus').textContent = '⚠️ Trial Expired'; closeModal(); };
-  body.appendChild(b); document.getElementById('mainModal').classList.remove('hidden');
-}
-
-function openAdminModal() {
-  const body = document.getElementById('modalBody'); body.innerHTML = '<h2>🔐 Admin Panel (Engr. Shaharul)</h2>';
-  if (!isAdminLoggedIn) {
-    const u = document.createElement('input'); u.className = 'form-in'; u.placeholder = 'Admin Email';
-    const p = document.createElement('input'); p.type = 'password'; p.className = 'form-in'; p.placeholder = 'Admin Secret PIN';
-    const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'লগইন';
-    b.onclick = () => {
-      if(u.value === 'edupulseshaharul@proton.me' && p.value === '454912') {
-        isAdminLoggedIn = true; document.getElementById('userWatermark').textContent = "ADMIN MODE: Engr. Md. Shaharul Islam"; openAdminModal();
-      } else alert('❌ ভুল ইমেইল বা পিন!');
-    };
-    body.append(u, p, b);
-  } else {
-    const nf = document.createElement('input'); nf.className = 'form-in'; nf.value = document.getElementById('feeDisplay').textContent;
-    const nfund = document.createElement('input'); nfund.className = 'form-in'; nfund.value = document.getElementById('fundDisplay').textContent;
-    const np = document.createElement('input'); np.className = 'form-in'; np.value = document.getElementById('payDisplay').textContent;
-    const img1 = document.createElement('input'); img1.type = 'file'; img1.className = 'form-in';
-    const img2 = document.createElement('input'); img2.type = 'file'; img2.className = 'form-in';
-    img1.onchange = (e) => { if(e.target.files && e.target.files[0]) document.getElementById('shaharulImg').src = URL.createObjectURL(e.target.files[0]); };
-    img2.onchange = (e) => { if(e.target.files && e.target.files[0]) document.getElementById('rabbaniImg').src = URL.createObjectURL(e.target.files[0]); };
-    const b = document.createElement('button'); b.className = 'btn btn-gold'; b.textContent = 'পরিবর্তন সেভ করুন';
-    b.onclick = () => {
-      document.getElementById('feeDisplay').textContent = nf.value;
-      document.getElementById('fundDisplay').textContent = nfund.value;
-      document.getElementById('payDisplay').textContent = np.value;
-      alert('✅ পোর্টাল ও ছবি আপডেট হয়েছে!'); closeModal();
-    };
-    body.append('মাসিক ফি:', nf, 'তহবিল অগ্রগতি:', nfund, 'পেমেন্ট নম্বর:', np, 'আপনার ছবি আপলোড:', img1, 'ভাইয়ের ছবি আপলোড:', img2, b);
-  }
-  document.getElementById('mainModal').classList.remove('hidden');
-}
-
-function scrollSec(id, el) { document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active')); el.classList.add('active'); document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
+let isAdmin = false;
+function el(tag, cls, txt) { const e = document.createElement(tag); if(cls) e.className = cls; if(txt) e.textContent = txt; return e; }
+function inp(ph, type) { const i = el('input', 'form-in'); i.placeholder = ph; if(type) i.type = type; return i; }
+function showModal() { document.getElementById('mainModal').classList.remove('hidden'); }
 function closeModal() { document.getElementById('mainModal').classList.add('hidden'); }
 
-renderFolders(foldersData);
+function openCourse(topic, pdfUrl) {
+  const b = document.getElementById('modalBody'); b.innerHTML = '';
+  b.appendChild(el('h2', '', '📚 ' + topic + ' — অধ্যায়ভিত্তিক ক্লাস ও MCQ'));
+  if(isAdmin) {
+    const a = el('a', 'btn btn-gold', '👑 Admin Print PDF Download'); a.href = pdfUrl; a.target = '_blank'; a.style.margin = '8px 0'; b.appendChild(a);
+  } else {
+    const p = el('p', '', '🔒 সাধারণ ইউজারদের জন্য PDF ডাউনলোড লক করা (শুধুমাত্র In-App রিডার)'); p.style.cssText = 'color:#dc2626;font-size:12px;font-weight:700;margin:6px 0;'; b.appendChild(p);
+  }
+  ['অধ্যায় ১: মৌলিক ধারণা ও সিলেবাস', 'অধ্যায় ২: মূল তত্ত্ব ও সূত্রাবলি', 'অধ্যায় ৩: গাণিতিক সমস্যা সমাধান', 'অধ্যায় ৪: অধ্যায়ভিত্তিক MCQ প্র্যাকটিস', 'অধ্যায় ৫: বিগত প্রশ্ন ও চূড়ান্ত সাজেশন'].forEach(ch => {
+    const row = el('div', 'ch-row');
+    const sp = el('strong', '', ch);
+    const dv = el('div'); dv.style.cssText = 'display:flex;gap:5px;';
+    const a1 = el('a', 'btn btn-red', '▶ বাংলা ক্লাস'); a1.target = '_blank'; a1.href = 'https://' + 'www.' + 'https://youtube.com'(topic + ' ' + ch + ' Bangla');
+    const a2 = el('a', 'btn btn-blue', '▶ English'); a2.target = '_blank'; a2.href = 'https://' + 'www.' + 'https://youtube.com'(topic + ' ' + ch + ' English');
+    dv.append(a1, a2); row.append(sp, dv); b.appendChild(row);
+  });
+  showModal();
+}
+
+function openCert(title) {
+  const b = document.getElementById('modalBody'); b.innerHTML = '';
+  b.appendChild(el('h2', '', '🎓 ' + title + ' & Auto Certificate'));
+  const btnCls = el('button', 'btn btn-red', '▶ অধ্যায়ভিত্তিক ভিডিও ক্লাস দেখুন'); btnCls.style.margin = '10px 0';
+  btnCls.onclick = () => openCourse(title, 'https://' + 'https://youtube.com');
+  const i = inp('সার্টিফিকেটের জন্য আপনার পূর্ণ নাম লিখুন (ইংরেজিতে)');
+  const btnC = el('button', 'btn', '📜 Auto Certificate তৈরি করুন');
+  const out = el('div');
+  btnC.onclick = () => {
+    out.innerHTML = '';
+    const box = el('div'); box.style.cssText = 'border:5px double #059669;padding:16px;text-align:center;background:#ecfdf5;margin-top:10px;';
+    box.append(el('h3', '', 'CERTIFICATE OF COMPLETION'), el('p', '', 'Awarded to ' + (i.value || 'Student') + ' for ' + title), el('small', '', 'Verified by Engr. Md. Shaharul Islam • Shaharul Labs'));
+    out.appendChild(box);
+  };
+  b.append(btnCls, i, btnC, out); showModal();
+}
+
+function openBlood(role) {
+  const b = document.getElementById('modalBody'); b.innerHTML = '';
+  b.appendChild(el('h2', '', '🩸 ' + role + ' নিবন্ধন ও তথ্য ফর্ম'));
+  const i1 = inp(role + 'র পূর্ণ নাম'), i2 = inp('রক্তের গ্রুপ (O+, A+, B+, AB+)'), i3 = inp('জেলা, এলাকা ও হাসপাতালের নাম'), i4 = inp('মোবাইল নম্বর (Call / WhatsApp / IMO)');
+  const btn = el('button', 'btn btn-red', role + ' তালিকায় যুক্ত করুন');
+  btn.onclick = () => {
+    if(!i1.value || !i4.value) return alert('নাম ও মোবাইল নম্বর দিন!');
+    const p = el('p', '', '[' + role + '] ' + i1.value + ' — গ্রুপ: ' + i2.value + ' | ' + i3.value + ' (📞 ' + i4.value + ')');
+    p.style.marginTop = '4px'; p.style.fontWeight = '600';
+    document.getElementById('liveBloodList').appendChild(p);
+    alert('✅ ' + role + ' হিসেবে যুক্ত হয়েছে!'); closeModal();
+  };
+  b.append(i1, i2, i3, i4, btn); showModal();
+}
+
+function openDonate() {
+  const b = document.getElementById('modalBody'); b.innerHTML = '';
+  b.appendChild(el('h2', '', '🤝 গোলাম রব্বানী ফাউন্ডেশনে অনুদান (Donation Form)'), el('p', '', 'অফিশিয়াল মাধ্যম: ' + document.getElementById('payShow').textContent));
+  const i1 = inp('দাতার পূর্ণ নাম'), i2 = inp('দাতার মোবাইল নম্বর বা ইমেইল'), i3 = inp('অনুদানের পরিমাণ (টাকা)'), i4 = inp('Transaction ID (ট্রানজেকশন আইডি)');
+  const btn = el('button', 'btn btn-gold', 'অনুদান তথ্য জমা দিন');
+  btn.onclick = () => { alert('✅ জাযাকাল্লাহু খাইরান! আপনার অনুদানের তথ্য ফাউন্ডেশনে গৃহীত হয়েছে।'); closeModal(); };
+  b.append(i1, i2, i3, i4, btn); showModal();
+}
+
+function openWelfare() {
+  const b = document.getElementById('modalBody'); b.innerHTML = '';
+  b.appendChild(el('h2', '', '📋 জরুরি অ্যাম্বুলেন্স ও মেধাবৃত্তির পূর্ণাঙ্গ আবেদন ফর্ম'));
+  const s = el('select', 'form-in');
+  ['🚑 জরুরি অ্যাম্বুলেন্স সেবা আবেদন', '🎓 মেধাবৃত্তি (Merit Scholarship) আবেদন'].forEach(t => s.appendChild(el('option', '', t)));
+  const i1 = inp('আবেদনকারীর পূর্ণ নাম'), i2 = inp('পিতা / অভিভাবকের নাম'), i3 = inp('মোবাইল নম্বর'), i4 = inp('পূর্ণ ঠিকানা (জেলা, উপজেলা, গ্রাম/এলাকা)');
+  const t = el('textarea', 'form-in'); t.rows = 3; t.placeholder = 'সমস্যার বিস্তারিত বিবরণ লিখুন (রোগীর অবস্থা বা শিক্ষাপ্রতিষ্ঠান ও আর্থিক অবস্থা)';
+  const lbl = el('label', '', '📎 প্রমাণসহ ডকুমেন্ট সংযুক্ত করুন (প্রেসক্রিপশন / মার্কশিট / NID):'); lbl.style.cssText = 'font-size:12px;font-weight:700;display:block;margin-bottom:4px;';
+  const f = inp('', 'file');
+  const btn = el('button', 'btn', 'প্রমাণসহ আবেদন জমা দিন');
+  btn.onclick = () => { if(!i1.value || !i3.value) return alert('নাম ও মোবাইল নম্বর দিন!'); alert('✅ প্রমাণসহ আবেদন ফাউন্ডেশনে জমা হয়েছে!'); closeModal(); };
+  b.append(s, i1, i2, i3, i4, t, lbl, f, btn); showModal();
+}
+
+function openMcq() {
+  const b = document.getElementById('modalBody'); b.innerHTML = '';
+  b.appendChild(el('h2', '', '⏱️ Live MCQ (-০.২৫ নেগেটিভ মার্কিং)'), el('p', '', '১. বাংলাদেশের সংবিধানের কত নং অনুচ্ছেদে চিন্তা ও বিবেকের স্বাধীনতা রয়েছে?'));
+  const b1 = el('button', 'btn', 'অনুচ্ছেদ ৩৯'); b1.onclick = () => alert('✅ সঠিক উত্তর! অনুচ্ছেদ ৩৯');
+  const b2 = el('button', 'btn btn-red', 'অনুচ্ছেদ ৩৬'); b2.style.marginLeft = '6px'; b2.onclick = () => alert('❌ ভুল উত্তর! (-০.২৫)');
+  b.append(b1, b2); showModal();
+}
+
+function openChat() {
+  const b = document.getElementById('modalBody'); b.innerHTML = '';
+  b.appendChild(el('h2', '', '💬 উন্মুক্ত ইউজার চ্যাট'), el('p', '', 'Admin: আসসালামু আলাইকুম! পড়াশোনা বা চাকরি সংক্রান্ত প্রশ্ন লিখুন।'));
+  const i = inp('বার্তা লিখুন...');
+  const btn = el('button', 'btn btn-blue', 'পাঠান'); btn.onclick = () => { if(i.value) { b.insertBefore(el('p', '', 'User: ' + i.value), i); i.value = ''; } };
+  b.append(i, btn); showModal();
+}
+
+function openTrial() {
+  const b = document.getElementById('modalBody'); b.innerHTML = '';
+  b.appendChild(el('h2', '', '⏳ ৩০ দিন ফ্রি ট্রায়াল ও অটো সাবস্ক্রিপশন'), el('p', '', 'প্রথম ৩০ দিন সব কোর্স ফ্রি, এরপর মাসিক ফি প্রযোজ্য। (ধর্মগ্রন্থ ও সাহিত্য আজীবন ফ্রি)।'));
+  const btn = el('button', 'btn btn-gold', 'ট্রায়াল শেষ ডেমো'); btn.onclick = () => { document.getElementById('trialStatus').textContent = '⚠️ Trial Expired'; closeModal(); };
+  b.append(btn); showModal();
+}
+
+function openAdmin() {
+  const b = document.getElementById('modalBody'); b.innerHTML = '';
+  b.appendChild(el('h2', '', '🔐 Admin Panel (Engr. Md. Shaharul Islam)'));
+  if(!isAdmin) {
+    const u = inp('Admin Email'), p = inp('Admin Secret PIN', 'password');
+    const btn = el('button', 'btn', 'লগইন করুন');
+    btn.onclick = () => {
+      if(u.value === 'edupulseshaharul@proton.me' && p.value === '454912') {
+        isAdmin = true; document.getElementById('userWatermark').textContent = '👑 ADMIN MODE: Engr. Md. Shaharul Islam'; openAdmin();
+      } else alert('❌ ভুল ইমেইল বা পিন!');
+    };
+    b.append(u, p, btn);
+  } else {
+    const nf = inp('মাসিক ফি'); nf.value = document.getElementById('feeShow').textContent;
+    const nfund = inp('তহবিল অগ্রগতি'); nfund.value = document.getElementById('fundShow').textContent;
+    const np = inp('পেমেন্ট নম্বর'); np.value = document.getElementById('payShow').textContent;
+    const img1 = inp('', 'file'), img2 = inp('', 'file');
+    img1.onchange = (e) => { if(e.target.files) document.getElementById('shaharulImg').src = URL.createObjectURL(e.target.files); };
+    img2.onchange = (e) => { if(e.target.files) document.getElementById('rabbaniImg').src = URL.createObjectURL(e.target.files); };
+    const btn = el('button', 'btn btn-gold', 'পরিবর্তন সেভ করুন');
+    btn.onclick = () => {
+      document.getElementById('feeShow').textContent = nf.value;
+      document.getElementById('fundShow').textContent = nfund.value;
+      document.getElementById('payShow').textContent = np.value;
+      alert('✅ পোর্টাল ও ছবি আপডেট হয়েছে!'); closeModal();
+    };
+    b.append('মাসিক ফি:', nf, 'তহবিল অগ্রগতি:', nfund, 'পেমেন্ট নম্বর:', np, 'আপনার ছবি আপলোড:', img1, 'ভাইয়ের ছবি আপলোড:', img2, btn);
+  }
+  showModal();
+}
+
+function filterCards() {
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  document.querySelectorAll('#foldersGrid .p-card').forEach(c => { c.style.display = c.textContent.toLowerCase().includes(q) ? 'flex' : 'none'; });
+}
 </script>
 </body>
 </html>
